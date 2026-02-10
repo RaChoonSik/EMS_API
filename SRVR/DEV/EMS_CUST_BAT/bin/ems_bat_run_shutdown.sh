@@ -1,0 +1,1 @@
+pkill -9 -ef "EMS_CUST_BAT"

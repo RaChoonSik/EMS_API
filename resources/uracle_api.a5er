@@ -1,0 +1,163 @@
+﻿# A5:ER FORMAT:19
+# A5:ER ENCODING:UTF8
+# A5:ER Mk-1 Copyright © 2007 m.matsubara
+# A5:SQL Mk-2 Version 2.20.1 Copyright © 1997 - 2025 m.matsubara
+#  https://a5m2.mmatsubara.com
+
+[Manager]
+ProjectName=
+Author=
+MaxEntityRowShow=1000
+ReadOnlyRecommend=0
+Page=Main
+PageInfo="Main",2,"A3Landscape",$FFFFFF
+LogicalView=1
+DecodeDomain=0
+ViewModePageIndividually=1
+ViewMode=2
+ViewFormat=0
+UseNondependenceDashLine=0
+FontName=Tahoma
+FontSize=6
+PaperSize=A4Landscape
+HeaderLeft=
+HeaderCenter=
+HeaderRight=
+FooterLeft=
+FooterCenter=
+FooterRight=
+ShowPageoutRelation=1
+DefaultPkName=%0:s_PKC
+DefaultPkIndexName=%0:s_PKI
+DefaultIndexName=%0:s_IX%1:d
+DefaultFkName=%0:s_FK%1:d
+SqlSeparator=0
+UpperCaseKeyword=0
+ShowTag=1
+ShowCommonAttributes=0
+BugFixEntityWidth=1
+
+[Entity]
+PName=T_API_KEY_MNGT
+LName=API용 키 관리
+Comment=
+TableInnerOption=
+TableOption=
+Page=Main
+Left=50
+Top=50
+Field="교환키","TRANS_KEY","VARCHAR2(100)","NOT NULL",0,"","",$FFFFFFFF,""
+Field="시스템아이디","SYSTEM_ID","VARCHAR2(100)","NOT NULL",,"","",$FFFFFFFF,""
+Field="키발급자아이디","USER_ID","VARCHAR2(100)","NOT NULL",,"","",$FFFFFFFF,""
+Field="키발급일","ISSUED_DATE","VARCHAR2(17)","NOT NULL",,"","",$FFFFFFFF,""
+Field="키사용종료일시","KEY_EXPIRED_DATE","VARCHAR2(17)","NOT NULL",,"","",$FFFFFFFF,""
+Field="토큰사용기간(단위","TOKEN_EXPIRED_PERIOD","NUMBER(2, 0)","NOT NULL",,"","월MONTH)",$FFFFFFFF,""
+EffectMode=None
+Color=$000000
+BkColor=$FFFFFF
+Position="Main",50,50
+ZOrder=-1
+
+[Entity]
+PName=T_API_LOG
+LName=API LOG
+Comment=
+TableInnerOption=
+TableOption=
+Page=Main
+Left=350
+Top=50
+Field="접속시간","TRANS_DT","VARCHAR2(30)","NOT NULL",0,"","접속시간",$FFFFFFFF,""
+Field="URI","URI","VARCHAR2(30)","NOT NULL",,"","URI",$FFFFFFFF,""
+Field="REQ_VAL","REQ_VAL","CLOB","NOT NULL",,"","REQ_VAL",$FFFFFFFF,""
+Field="RESP_VAL","RESP_VAL","CLOB",,,"","RESP_VAL",$FFFFFFFF,""
+Index=T_API_LOG_IX1=0,URI
+EffectMode=None
+Color=$000000
+BkColor=$FFFFFF
+Position="Main",350,50
+ZOrder=-2
+
+[Entity]
+PName=T_API_SRVR_INFO
+LName=API 서버를 관리.
+Comment=
+TableInnerOption=
+TableOption=
+Page=Main
+Left=650
+Top=50
+Field="고정값","FIXED","CHAR(1)","NOT NULL",0,"\qM\q","",$FFFFFFFF,""
+Field="서버아이디","SRVR_ID","CHAR(1)","NOT NULL",,"","",$FFFFFFFF,""
+Field="서버아이피","SRVR_IP","VARCHAR2(15)","NOT NULL",,"","",$FFFFFFFF,""
+Field="체크시간","CHK_TM","VARCHAR2(17)","NOT NULL",,"","",$FFFFFFFF,""
+EffectMode=None
+Color=$000000
+BkColor=$FFFFFF
+Position="Main",650,50
+ZOrder=-3
+
+[Entity]
+PName=T_API_TOKEN_MNGT
+LName=API 접근용 TOKEN 관리테이블
+Comment=
+TableInnerOption=
+TableOption=
+Page=Main
+Left=950
+Top=50
+Field="API 억세스용 토큰","TOKEN","VARCHAR2(100)","NOT NULL",0,"","",$FFFFFFFF,""
+Field="사용유무","USE_YN","CHAR(1)","NOT NULL",,"\qY\q","",$FFFFFFFF,""
+Field="등록일","REG_DATE","VARCHAR2(17)","NOT NULL",,"","",$FFFFFFFF,""
+Field="토큰사용만기일","TOKEN_EXPIRED_DATE","VARCHAR2(8)","NOT NULL",,"","",$FFFFFFFF,""
+Field="교환키","TRANS_KEY","VARCHAR2(100)","NOT NULL",,"","",$FFFFFFFF,""
+EffectMode=None
+Color=$000000
+BkColor=$FFFFFF
+Position="Main",950,50
+ZOrder=-4
+
+[Entity]
+PName=T_RESEND_MNGT
+LName=재발송관리
+Comment=
+TableInnerOption=
+TableOption=
+Page=Main
+Left=1250
+Top=50
+Field="SEG_NO","SEG_NO","VARCHAR2(30)","NOT NULL",0,"","SEG_NO",$FFFFFFFF,""
+Field="BIZKEY","BIZKEY","VARCHAR2(128)","NOT NULL",,"","BIZKEY",$FFFFFFFF,""
+Field="TASK_NO","TASK_NO","VARCHAR2(30)","NOT NULL",,"","TASK_NO",$FFFFFFFF,""
+Field="등록자ID","REG_ID","VARCHAR2(100)","NOT NULL",,"","등록자ID",$FFFFFFFF,""
+Field="등록일시","REG_DT","VARCHAR2(17)","NOT NULL",,"","등록일시",$FFFFFFFF,""
+Field="재발송요청일시","RESEND_DT","VARCHAR2(17)",,,"","재발송요청일시",$FFFFFFFF,""
+Field="재발송완료YN","RESEND_YN","CHAR(1)","NOT NULL",,"\qN\q","재발송완료YN",$FFFFFFFF,""
+Index=T_RESEND_MNGT_IX1=0,RESEND_YN,RESEND_DT
+EffectMode=None
+Color=$000000
+BkColor=$FFFFFF
+Position="Main",1250,50
+ZOrder=-5
+
+[Entity]
+PName=T_UMS_FILTER_WORDS
+LName=금칙어/필수어 관리
+Comment=
+TableInnerOption=
+TableOption=
+Page=Main
+Left=1550
+Top=50
+Field="금치/필수어 ID","ID","NUMBER(38, 0)","NOT NULL",0,"","",$FFFFFFFF,""
+Field="F ","TYPE","CHAR(1)","NOT NULL",,""," 금칙어, R : 필수어",$FFFFFFFF,""
+Field="문구","WORD","VARCHAR2(50)","NOT NULL",,"","",$FFFFFFFF,""
+Field="등록자","REG_ID","VARCHAR2(50)","NOT NULL",,"","",$FFFFFFFF,""
+Field="등록일","REG_DATE","TIMESTAMP(6)","NOT NULL",,"SYSTIMESTAMP","",$FFFFFFFF,""
+Field="수정자","MOD_ID","VARCHAR2(50)",,,"","",$FFFFFFFF,""
+Field="수정일","MOD_DATE","TIMESTAMP(6)",,,"","",$FFFFFFFF,""
+EffectMode=None
+Color=$000000
+BkColor=$FFFFFF
+Position="Main",1550,50
+ZOrder=-6

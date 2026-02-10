@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="euc-kr"?>
+<!DOCTYPE INFO SYSTEM "./data_file_pattern.dtd">
+<INFO>
+	<PATTERN TYPE="SIZE" VALUE=".." LINEDELIM="CRLF"/>
+	<DATATYPE START="0" SIZE="2" TARGET="CODE"/>
+	<RECORD ID="CODE" VALUE="BD" COMMENT="시네마 이벤트 당첨발송" RECORD="TRUE" DBIP="LMEMSDBS" DBTABLE="CNE_EVN_WIN_LIST" DBID="ems51" DBPASS="ems2008">
+		<COLUMN size="0" COMMENT="업로드구분" CONSTANT_NAME="INPUT_DATA"/>
+		<COLUMN size="0" CONSTANT_NAME="SEQ" COMMENT="시퀀스자동생성"/>
+		<COLUMN size="2" COMMENT="자료구분" NAME="data_gubun"/>
+		<COLUMN size="10" COMMENT="고객번호" NAME="CNO"/>
+		<COLUMN size="40" COMMENT="고객명" NAME="CST_NM"/>
+		<COLUMN size="100" COMMENT="이메일" NAME="EMAIL"/>
+		<COLUMN size="100" COMMENT="이벤트명" NAME="EVN_NM"/>
+		<COLUMN size="30" COMMENT="날짜" NAME="FW_DT"/>
+		<COLUMN size="255" COMMENT="상영관명" NAME="TH_NM"/>
+		<COLUMN size="256" COMMENT="상영관위치URL" NAME="TH_LCT_URL"/>
+				
+		<CONTROL>
+			<![CDATA[
+				APPEND
+				FIELDS TERMINATED BY '\t'
+				TRAILING NULLCOLS
+				(
+					INPUT_DATA	CHAR,
+					SEQ       	CHAR,
+					DATA_GUBUN	CHAR,
+					CNO	CHAR,
+					CST_NM	CHAR,
+					EMAIL	CHAR,
+					EVN_NM	CHAR,
+					FW_DT	CHAR,
+					TH_NM	CHAR,
+					TH_LCT_URL	CHAR
+				)
+			]]>
+		</CONTROL>
+	</RECORD>
+
+	<SYNC>
+	</SYNC>
+	<DELETE>
+		<CONNECT>
+			<DRIVER VALUE="oracle.jdbc.driver.OracleDriver"/>
+			<URL VALUE="jdbc:oracle:thin:@10.41.9.81:1521:LMEMSDBS"/>
+			<ID VALUE="ems51"/>
+			<PASSWD VALUE="ems2008"/>
+			<CHECK VALUE="SELECT 'X' FROM DUAL"/>
+		</CONNECT>
+		<EXECSQL>
+			<![CDATA[
+			DELETE FROM CNE_EVN_WIN_LIST WHERE INPUT_DATA='${INPUT_DATA}'
+			]]>
+		</EXECSQL>
+	</DELETE>
+	<SUMMARY>
+		<CONNECT BASECHARSET="KSC5601" INCHARSET="KSC5601" OUTCHARSET="KSC5601"><!-- 원본테이블 접속 정보 -->
+			<DRIVER VALUE="oracle.jdbc.driver.OracleDriver"/>
+			<URL VALUE="jdbc:oracle:thin:@10.41.9.81:1521:LMEMSDBS"/>
+			<ID VALUE="ems51"/>
+			<PASSWD VALUE="ems2008"/>
+			<CHECK VALUE="SELECT 'X' FROM DUAL"/>
+		</CONNECT>
+		<EXECSQL>
+			<![CDATA[
+			SELECT CODE_TYPE AS TYPE,COUNT(*) AS COUNT FROM CNE_EVN_WIN_LIST GROUP BY CODE_TYPE
+			]]>
+		</EXECSQL>
+	</SUMMARY>
+	<COUNT>
+		<CONNECT BASECHARSET="KSC5601" INCHARSET="KSC5601" OUTCHARSET="KSC5601"><!-- 원본테이블 접속 정보 -->
+			<DRIVER VALUE="oracle.jdbc.driver.OracleDriver"/>
+			<URL VALUE="jdbc:oracle:thin:@10.41.9.81:1521:LMEMSDBS"/>
+			<ID VALUE="ems51"/>
+			<PASSWD VALUE="ems2008"/>
+			<CHECK VALUE="SELECT 'X' FROM DUAL"/>
+		</CONNECT>
+		<EXECSQL><![CDATA[
+			SELECT COUNT(*) FROM CNE_EVN_WIN_LIST WHERE INPUT_DATA='${INPUT_DATA}'
+		]]></EXECSQL>
+	</COUNT>
+</INFO>
+

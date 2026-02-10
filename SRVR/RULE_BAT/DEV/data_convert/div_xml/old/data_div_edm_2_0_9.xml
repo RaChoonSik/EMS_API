@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="euc-kr"?>
+<!DOCTYPE INFO SYSTEM "./data_file_pattern.dtd">
+<INFO>
+	<PATTERN TYPE="SIZE" VALUE=".." LINEDELIM="CRLF"/>
+	<DATATYPE START="0" SIZE="2" TARGET="CODE"/>
+	<RECORD ID="CODE" VALUE="BD" COMMENT="포인트청구서내역정보" RECORD="TRUE" DBIP="LMEMSDBS" DBTABLE="EDM_NEW_LIST" DBID="ems51" DBPASS="ems2008">
+		<COLUMN size="0" COMMENT="업로드구분" CONSTANT_NAME="INPUT_DATA"/>
+		<COLUMN size="2" COMMENT="자료구분" NAME="data_gubun"/>
+		<COLUMN size="10" COMMENT="고객번호" NAME="cno"/>
+		<COLUMN size="1" COMMENT="가족합산여부" NAME="fml_inc_yn"/>
+		<COLUMN size="1" COMMENT="고객구분" NAME="cust_gubun"/>
+		<COLUMN size="13" COMMENT="주민번호"  NAME="mbr_rrno"/>
+		<COLUMN size="40" COMMENT="고객명" NAME="cst_nm"/>
+		<COLUMN size="60" COMMENT="EMAIL" NAME="email"/>
+		<COLUMN size="1" COMMENT="이메일주소변경여부" NAME="email_change_yn"/>
+		<COLUMN size="1" COMMENT="수신동의" NAME="accept_yn"/>
+		<COLUMN size="13" COMMENT="전월잔여포인트" NAME="last_remain_p"/>
+		<COLUMN size="13" COMMENT="당월적립포인트" NAME="curr_reserve_p"/>
+		<COLUMN size="13" COMMENT="당월사용포인트" NAME="curr_use_p"/>
+		<COLUMN size="13" COMMENT="당월조정소멸포인트" NAME="curr_expire_p"/>
+		<COLUMN size="13" COMMENT="당월잔여포인트" NAME="curr_remain_p"/>
+		<COLUMN size="13" COMMENT="사용가능포인트" NAME="usable_p"/>
+		<COLUMN size="13" COMMENT="익월유효기간경과예정포인트" NAME="next_expire_p"/>
+		<COLUMN size="13" COMMENT="누적적립포인트" NAME="cumulate_p"/>
+		<COLUMN size="13" COMMENT="롯데엔크린사용가능포인트" NAME="sk_usable_p"/>
+		<COLUMN size="13" COMMENT="익익월유효기간경과예정포인트" NAME="next2_expire_p"/>
+		<COLUMN size="8" COMMENT="생년월일" NAME="brid_dt"/>
+		<COLUMN size="8" COMMENT="작업일자" NAME="workday"/>
+    <COLUMN size="11" COMMENT="카드잔여포인트" NAME="CD_RES_PT"/>
+    <COLUMN size="9" COMMENT="카드제외잔여포인트" NAME="CD_X_RES_PT"/>
+		<CONTROL>
+			<![CDATA[
+				APPEND
+				FIELDS TERMINATED BY '\t'
+				TRAILING NULLCOLS
+				(
+					INPUT_DATA	CHAR,
+					DATA_GUBUN	CHAR,
+					CNO	CHAR,
+					FML_INC_YN	CHAR,
+					CUST_GUBUN	CHAR,
+					MBR_RRNO	CHAR,
+					CST_NM	CHAR,
+					EMAIL	CHAR,
+					EMAIL_CHANGE_YN	CHAR,
+					ACCEPT_YN	CHAR,
+					LAST_REMAIN_P	CHAR,
+					CURR_RESERVE_P	CHAR,
+					CURR_USE_P	CHAR,
+					CURR_EXPIRE_P	CHAR,
+					CURR_REMAIN_P	CHAR,
+					USABLE_P	CHAR,
+					NEXT_EXPIRE_P	CHAR,
+					CUMULATE_P	CHAR,
+					SK_USABLE_P     CHAR,
+					next2_expire_p  CHAR,
+					BRID_DT         CHAR,
+					WORKDAY         CHAR,
+					FILESEQ CONSTANT '09',
+					CD_RES_PT CHAR, 
+					CD_X_RES_PT CHAR 
+				)
+			]]>
+		</CONTROL>
+	</RECORD>
+
+	<SYNC>
+	</SYNC>
+	<DELETE>
+		<CONNECT>
+			<DRIVER VALUE="oracle.jdbc.driver.OracleDriver"/>
+			<URL VALUE="jdbc:oracle:thin:@10.41.9.81:1521:LMEMSDBS"/>
+			<ID VALUE="ems51"/>
+			<PASSWD VALUE="ems2008"/>
+			<CHECK VALUE="SELECT 'X' FROM DUAL"/>
+		</CONNECT>
+		<EXECSQL>
+			<![CDATA[
+			DELETE FROM EDM_NEW_LIST WHERE INPUT_DATA='${INPUT_DATA}'
+			]]>
+		</EXECSQL>
+	</DELETE>
+	<SUMMARY>
+		<CONNECT BASECHARSET="KSC5601" INCHARSET="KSC5601" OUTCHARSET="KSC5601"><!-- 원본테이블 접속 정보 -->
+			<DRIVER VALUE="oracle.jdbc.driver.OracleDriver"/>
+			<URL VALUE="jdbc:oracle:thin:@10.41.9.81:1521:LMEMSDBS"/>
+			<ID VALUE="ems51"/>
+			<PASSWD VALUE="ems2008"/>
+			<CHECK VALUE="SELECT 'X' FROM DUAL"/>
+		</CONNECT>
+		<EXECSQL>
+			<![CDATA[
+			SELECT CODE_TYPE AS TYPE,COUNT(*) AS COUNT FROM EDM_NEW_LIST GROUP BY CODE_TYPE
+			]]>
+		</EXECSQL>
+	</SUMMARY>
+	<COUNT>
+		<CONNECT BASECHARSET="KSC5601" INCHARSET="KSC5601" OUTCHARSET="KSC5601"><!-- 원본테이블 접속 정보 -->
+			<DRIVER VALUE="oracle.jdbc.driver.OracleDriver"/>
+			<URL VALUE="jdbc:oracle:thin:@10.41.9.81:1521:LMEMSDBS"/>
+			<ID VALUE="ems51"/>
+			<PASSWD VALUE="ems2008"/>
+			<CHECK VALUE="SELECT 'X' FROM DUAL"/>
+		</CONNECT>
+		<EXECSQL><![CDATA[
+			SELECT COUNT(*) FROM EDM_NEW_LIST WHERE INPUT_DATA='${INPUT_DATA}'
+		]]></EXECSQL>
+	</COUNT>
+</INFO>
+

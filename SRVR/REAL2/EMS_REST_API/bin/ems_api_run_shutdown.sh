@@ -1,0 +1,1 @@
+pkill -9 -ef "EMS_REST_API"

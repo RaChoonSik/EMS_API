@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="euc-kr"?>
+<!DOCTYPE INFO SYSTEM "./data_file_pattern.dtd">
+<INFO>
+	<PATTERN TYPE="SIZE" VALUE=".." LINEDELIM="CRLF"/>
+	<DATATYPE START="0" SIZE="2" TARGET="CODE"/>
+	<RECORD ID="CODE" VALUE="BD" COMMENT="개방형포털월정산메일" RECORD="TRUE" DBIP="DKEMSDB" DBTABLE="EMS_TB_OP_LIST" DBID="emsappb" DBPASS="Emsappb!23">
+		<COLUMN size="0" COMMENT="업로드구분" CONSTANT_NAME="INPUT_DATA"/>
+		<COLUMN size="2" COMMENT="자료구분" NAME="DATA_GUBUN"/>
+		<COLUMN size="10" COMMENT="개방형 고객번호" NAME="CNO"/>
+		<COLUMN size="60" COMMENT="회원명" NAME="MBR_NM"/>
+		<COLUMN size="60" COMMENT="이메일" NAME="EMAIL"/>
+		<COLUMN size="8" COMMENT="작업일자" NAME="WORKDAY"/>
+		<COLUMN size="10" COMMENT="가맹정번호" NAME="COP_M_CNO"/>
+		<COLUMN size="10" COMMENT="사업자번호" NAME="BZNO"/>
+		<COLUMN size="1" COMMENT="메일구분" NAME="ML_DC"/>
+		<COLUMN size="2" COMMENT="기준월" NAME="CR_M"/>
+		<COLUMN size="20" COMMENT="년매출금액" NAME="Y_SL_AM"/>
+		<COLUMN size="100" COMMENT="전일대비 년매출금액 메시지 내용" NAME="Y_SL_AM_MSG_CN"/>
+		<COLUMN size="20" COMMENT="적립L.POINT" NAME="RV_PT"/>
+		<COLUMN size="100" COMMENT="전일대비 적립L.POINT 메시지 내용" NAME="RV_PT_MSG_CN"/>
+		<COLUMN size="20" COMMENT="사용L.POINT" NAME="U_PT"/>
+		<COLUMN size="100" COMMENT="전일대비 사용L.POINT 메시지 내용" NAME="U_PT_MSG_CN"/>
+		<COLUMN size="20" COMMENT="이용회원" NAME="U_MBCT"/>
+		<COLUMN size="100" COMMENT="전일대비 이용회원 메시지 내용" NAME="U_MBCT_MSG_CN"/>
+		<COLUMN size="20" COMMENT="첫이용회원" NAME="FD_U_MBCT"/>
+		<COLUMN size="100" COMMENT="전일대비 첫이용회원 메시지 내용" NAME="FD_U_MBCT_MSG_CN"/>
+		<COLUMN size="20" COMMENT="으뜸회원기준회" NAME="BEST_MBRT"/>
+		<COLUMN size="20" COMMENT="으뜸회원기준원" NAME="BEST_MBR_AM"/>   
+ 		<COLUMN size="20" COMMENT="으뜸회원수" NAME="BEST_MBCT"/>
+		<COLUMN size="20" COMMENT="단골회원기준회" NAME="FREQ_MBR_AM"/>
+		<COLUMN size="20" COMMENT="단골회원수" NAME="FREQ_MBR_T"/>
+		<COLUMN size="20" COMMENT="큰손회원기준원" NAME="MGT_MBR_AM"/>
+		<COLUMN size="20" COMMENT="큰손회원수" NAME="MGT_MBR_T"/>
+		<COLUMN size="20" COMMENT="연속이용회원" NAME="COTI_U_MBCT"/>
+		<COLUMN size="20" COMMENT="뜸한회원" NAME="IFREQ_MBR_T"/>
+		<COLUMN size="2" COMMENT="정산월" NAME="ADJ_M"/>
+		<COLUMN size="20" COMMENT="정산금액" NAME="ADJ_AM"/>
+		<COLUMN size="20" COMMENT="L.POINT 포인트대금" NAME="PT_AM"/>
+		<COLUMN size="20" COMMENT="L.POINT 수수료" NAME="PT_FE"/>
+		<COLUMN size="10" COMMENT="기준일" NAME="CR_DT"/>
+		<COLUMN size="20" COMMENT="미납금액" NAME="LEDG_AM"/>
+		<COLUMN size="50" COMMENT="제휴단위명" NAME="COP_UNIT_NM"/>
+		<COLUMN size="40" COMMENT="가맹점명" NAME="MC_NM"/>
+		<CONTROL>
+			<![CDATA[
+				APPEND
+				FIELDS TERMINATED BY '\t'
+				TRAILING NULLCOLS
+				(
+				INPUT_DATA	CHAR,
+        DATA_GUBUN	CHAR,
+        CNO	CHAR,
+        MBR_NM "FNC_URACLE_ENCRYPT(:MBR_NM)",
+        EMAIL "FNC_URACLE_ENCRYPT(:EMAIL)",
+        WORKDAY	CHAR,
+        COP_M_CNO	CHAR,
+        BZNO	CHAR,
+        ML_DC	CHAR,
+        CR_M	CHAR,
+        Y_SL_AM	CHAR,
+        Y_SL_AM_MSG_CN	CHAR,
+        RV_PT	CHAR,
+        RV_PT_MSG_CN	CHAR,
+        U_PT	CHAR,
+        U_PT_MSG_CN	CHAR,
+        U_MBCT	CHAR,
+        U_MBCT_MSG_CN	CHAR,
+        FD_U_MBCT	CHAR,
+        FD_U_MBCT_MSG_CN	CHAR,
+        BEST_MBRT	CHAR,
+        BEST_MBR_AM	CHAR,
+        BEST_MBCT	CHAR,
+        FREQ_MBR_AM	CHAR,
+        FREQ_MBR_T	CHAR,
+        MGT_MBR_AM	CHAR,
+        MGT_MBR_T	CHAR,
+        COTI_U_MBCT	CHAR,
+        IFREQ_MBR_T	CHAR,
+        ADJ_M	CHAR,
+        ADJ_AM	CHAR,
+        PT_AM	CHAR,
+        PT_FE	CHAR,
+        CR_DT	CHAR,
+        LEDG_AM	CHAR,
+        COP_UNIT_NM CHAR,
+        MC_NM CHAR
+				)
+			]]>
+		</CONTROL>
+	</RECORD>
+
+	<SYNC>
+	</SYNC>
+	<DELETE>
+		<CONNECT>
+			<DRIVER VALUE="oracle.jdbc.driver.OracleDriver"/>
+			<URL VALUE="jdbc:oracle:thin:@10.41.164.61:1522:DKEMSDB"/>
+			<ID VALUE="EMSAPPB"/>
+			<PASSWD VALUE="Emsappb!23"/>
+			<CHECK VALUE="SELECT 'X' FROM DUAL"/>
+		</CONNECT>
+		<EXECSQL>
+			<![CDATA[
+			DELETE FROM EMS_TB_OP_LIST WHERE INPUT_DATA='${INPUT_DATA}'
+			]]>
+		</EXECSQL>
+	</DELETE>
+	<SUMMARY>
+		<CONNECT BASECHARSET="KSC5601" INCHARSET="KSC5601" OUTCHARSET="KSC5601"><!-- 원본테이블 접속 정보 -->
+			<DRIVER VALUE="oracle.jdbc.driver.OracleDriver"/>
+			<URL VALUE="jdbc:oracle:thin:@10.41.164.61:1522:DKEMSDB"/>
+			<ID VALUE="EMSAPPB"/>
+			<PASSWD VALUE="Emsappb!23"/>
+			<CHECK VALUE="SELECT 'X' FROM DUAL"/>
+		</CONNECT>
+		<EXECSQL>
+			<![CDATA[
+			SELECT CODE_TYPE AS TYPE,COUNT(*) AS COUNT FROM EMS_TB_OP_LIST GROUP BY CODE_TYPE
+			]]>
+		</EXECSQL>
+	</SUMMARY>
+	<COUNT>
+		<CONNECT BASECHARSET="KSC5601" INCHARSET="KSC5601" OUTCHARSET="KSC5601"><!-- 원본테이블 접속 정보 -->
+			<DRIVER VALUE="oracle.jdbc.driver.OracleDriver"/>
+			<URL VALUE="jdbc:oracle:thin:@10.41.164.61:1522:DKEMSDB"/>
+			<ID VALUE="EMSAPPB"/>
+			<PASSWD VALUE="Emsappb!23"/>
+			<CHECK VALUE="SELECT 'X' FROM DUAL"/>
+		</CONNECT>
+		<EXECSQL><![CDATA[
+			SELECT COUNT(*) FROM EMS_TB_OP_LIST WHERE INPUT_DATA='${INPUT_DATA}'
+		]]></EXECSQL>
+	</COUNT>
+</INFO>
+

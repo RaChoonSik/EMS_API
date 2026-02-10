@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="euc-kr"?>
+<!DOCTYPE INFO SYSTEM "./data_file_pattern.dtd">
+<INFO>
+	<PATTERN TYPE="SIZE" VALUE=".." LINEDELIM="CRLF"/>
+	<DATATYPE START="0" SIZE="2" TARGET="CODE"/>
+	<RECORD ID="CODE" VALUE="BD" COMMENT="상품 반품 완료 리스트" RECORD="TRUE" DBIP="LMEMSDBS" DBTABLE="ems_tb_sm_rtg_end_list" DBID="ems51" DBPASS="ems2008">
+		<COLUMN size="0" COMMENT="업로드구분" CONSTANT_NAME="INPUT_DATA"/>
+		<COLUMN size="2" COMMENT="자료구분" NAME="DATA_GUBUN"/>
+		<COLUMN size="10" COMMENT="멤버스고객번호" NAME="CNO"/>
+		<COLUMN size="60" COMMENT="고객명" NAME="CST_NM"/>
+		<COLUMN size="60" COMMENT="EMAIL" NAME="ELC_ADD"/>
+		<COLUMN size="15" COMMENT="주문일시" NAME="ORDR_DTTI"/>
+		<COLUMN size="14" COMMENT="주문번호" NAME="ORDR_SEQ"/>
+		<COLUMN size="500" COMMENT="상품이미지" NAME="PD_IMG"/>
+		<COLUMN size="200" COMMENT="상품명" NAME="PD_NM"/>
+		<COLUMN size="200" COMMENT="옵션명" NAME="OPT_NM"/>
+		<COLUMN size="20" COMMENT="수량" NAME="QTY"/>
+		<COLUMN size="20" COMMENT="상품금액" NAME="PD_AM"/>
+		<COLUMN size="15" COMMENT="배송비" NAME="SPP_AM"/>
+		<COLUMN size="20" COMMENT="반품신청일시" NAME="RTG_APL_DTTI"/>
+		<COLUMN size="20" COMMENT="반품완료일시" NAME="RTG_END_DTTI"/>
+		<COLUMN size="20" COMMENT="반품사유" NAME="RTG_RSON"/>
+		<COLUMN size="10" COMMENT="환불수단" NAME="RPM_MES"/>
+		<COLUMN size="20" COMMENT="환불카드사" NAME="RPM_CD_CO"/>
+		<COLUMN size="17" COMMENT="환불금액" NAME="RPM_AM"/>
+		<COLUMN size="8" COMMENT="작업일자" NAME="WORKDAY"/>
+		<CONTROL>
+			<![CDATA[
+				APPEND
+				FIELDS TERMINATED BY '\t'
+				TRAILING NULLCOLS
+				(
+				INPUT_DATA CHAR,
+				DATA_GUBUN CHAR,
+				CNO CHAR,
+				CST_NM CHAR,
+				ELC_ADD CHAR,
+				ORDR_DTTI CHAR,
+				ORDR_SEQ CHAR,
+				PD_IMG CHAR,
+				PD_NM CHAR,
+				OPT_NM CHAR,
+				QTY CHAR,
+				PD_AM CHAR,
+				SPP_AM CHAR,
+				RTG_APL_DTTI CHAR,
+				RTG_END_DTTI CHAR,
+				RTG_RSON CHAR,
+				RPM_MES CHAR,
+				RPM_CD_CO CHAR,
+				RPM_AM CHAR,
+				WORKDAY CHAR
+				)
+			]]>
+		</CONTROL>
+	</RECORD>
+	<SYNC>
+	</SYNC>
+	<DELETE>
+		<CONNECT>
+			<DRIVER VALUE="oracle.jdbc.driver.OracleDriver"/>
+			<URL VALUE="jdbc:oracle:thin:@10.41.9.81:1521:LMEMSDBS"/>
+			<ID VALUE="ems51"/>
+			<PASSWD VALUE="ems2008"/>
+			<CHECK VALUE="SELECT 'X' FROM DUAL"/>
+		</CONNECT>
+		<EXECSQL>
+			<![CDATA[
+			DELETE FROM ems_tb_sm_rtg_end_list WHERE INPUT_DATA='${INPUT_DATA}'
+			]]>
+		</EXECSQL>
+	</DELETE>
+	<SUMMARY>
+		<CONNECT BASECHARSET="KSC5601" INCHARSET="KSC5601" OUTCHARSET="KSC5601"><!-- 원본테이블 접속 정보 -->
+			<DRIVER VALUE="oracle.jdbc.driver.OracleDriver"/>
+			<URL VALUE="jdbc:oracle:thin:@10.41.9.81:1521:LMEMSDBS"/>
+			<ID VALUE="ems51"/>
+			<PASSWD VALUE="ems2008"/>
+			<CHECK VALUE="SELECT 'X' FROM DUAL"/>
+		</CONNECT>
+		<EXECSQL>
+			<![CDATA[
+			SELECT CODE_TYPE AS TYPE,COUNT(*) AS COUNT FROM ems_tb_sm_rtg_end_list GROUP BY CODE_TYPE
+			]]>
+		</EXECSQL>
+	</SUMMARY>
+	<COUNT>
+		<CONNECT BASECHARSET="KSC5601" INCHARSET="KSC5601" OUTCHARSET="KSC5601"><!-- 원본테이블 접속 정보 -->
+			<DRIVER VALUE="oracle.jdbc.driver.OracleDriver"/>
+			<URL VALUE="jdbc:oracle:thin:@10.41.9.81:1521:LMEMSDBS"/>
+			<ID VALUE="ems51"/>
+			<PASSWD VALUE="ems2008"/>
+			<CHECK VALUE="SELECT 'X' FROM DUAL"/>
+		</CONNECT>
+		<EXECSQL><![CDATA[
+			SELECT COUNT(*) FROM ems_tb_sm_rtg_end_list WHERE INPUT_DATA='${INPUT_DATA}'
+		]]></EXECSQL>
+	</COUNT>
+</INFO>

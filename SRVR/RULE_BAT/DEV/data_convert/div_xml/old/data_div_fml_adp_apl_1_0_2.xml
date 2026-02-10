@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="euc-kr"?>
+<!DOCTYPE INFO SYSTEM "./data_file_pattern.dtd">
+<INFO>
+	<PATTERN TYPE="SIZE" VALUE=".." LINEDELIM="CRLF"/>
+	<DATATYPE START="0" SIZE="2" TARGET="CODE"/>
+	<RECORD ID="CODE" VALUE="BD" COMMENT="가족합산신청요청" RECORD="TRUE" DBIP="LMEMSDBS" DBTABLE="FML_ADP_APL_LIST" DBID="ems51" DBPASS="ems2008">
+		<COLUMN size="0" COMMENT="업로드구분" CONSTANT_NAME="INPUT_DATA"/>
+		<COLUMN size="0" CONSTANT_NAME="SEQ" COMMENT="시퀀스자동생성"/>
+		<COLUMN size="2" COMMENT="자료구분" NAME="data_gubun"/>
+		<COLUMN size="10" COMMENT="고객번호" NAME="CNO"/>
+		<COLUMN size="40" COMMENT="신청회원명" NAME="APL_CST_NM"/>
+		<COLUMN size="40" COMMENT="접수회원명" NAME="RCP_CST_NM"/>
+		<COLUMN size="60" COMMENT="EMAIL" NAME="EMAIL"/>
+		<COLUMN size="8" COMMENT="신청일자" NAME="APL_DT"/>
+		<COLUMN size="16" COMMENT="신청카드번호" NAME="APL_CD_NO"/>
+		<COLUMN size="40" COMMENT="신청인과의관계" NAME="APL_REL_NM"/>
+		<COLUMN size="1" COMMENT="신청구분" NAME="APL_DIV"/>
+		
+		<CONTROL>
+			<![CDATA[
+				APPEND
+				FIELDS TERMINATED BY '\t'
+				TRAILING NULLCOLS
+				(
+					INPUT_DATA	CHAR,
+					SEQ       	CHAR,
+					DATA_GUBUN	CHAR,
+					CNO	CHAR,
+					APL_CST_NM	CHAR,
+					RCP_CST_NM	CHAR,
+					EMAIL	CHAR,
+					APL_DT	CHAR,
+					APL_CD_NO	CHAR,
+					APL_REL_NM	CHAR,
+					APL_DIV	CHAR
+				)
+			]]>
+		</CONTROL>
+	</RECORD>
+
+	<SYNC>
+	</SYNC>
+	<DELETE>
+		<CONNECT>
+			<DRIVER VALUE="oracle.jdbc.driver.OracleDriver"/>
+			<URL VALUE="jdbc:oracle:thin:@10.41.9.81:1521:LMEMSDBS"/>
+			<ID VALUE="ems51"/>
+			<PASSWD VALUE="ems2008"/>
+			<CHECK VALUE="SELECT 'X' FROM DUAL"/>
+		</CONNECT>
+		<EXECSQL>
+			<![CDATA[
+			DELETE FROM FML_ADP_APL_LIST WHERE INPUT_DATA='${INPUT_DATA}'
+			]]>
+		</EXECSQL>
+	</DELETE>
+	<SUMMARY>
+		<CONNECT BASECHARSET="KSC5601" INCHARSET="KSC5601" OUTCHARSET="KSC5601"><!-- 원본테이블 접속 정보 -->
+			<DRIVER VALUE="oracle.jdbc.driver.OracleDriver"/>
+			<URL VALUE="jdbc:oracle:thin:@10.41.9.81:1521:LMEMSDBS"/>
+			<ID VALUE="ems51"/>
+			<PASSWD VALUE="ems2008"/>
+			<CHECK VALUE="SELECT 'X' FROM DUAL"/>
+		</CONNECT>
+		<EXECSQL>
+			<![CDATA[
+			SELECT CODE_TYPE AS TYPE,COUNT(*) AS COUNT FROM FML_ADP_APL_LIST GROUP BY CODE_TYPE
+			]]>
+		</EXECSQL>
+	</SUMMARY>
+	<COUNT>
+		<CONNECT BASECHARSET="KSC5601" INCHARSET="KSC5601" OUTCHARSET="KSC5601"><!-- 원본테이블 접속 정보 -->
+			<DRIVER VALUE="oracle.jdbc.driver.OracleDriver"/>
+			<URL VALUE="jdbc:oracle:thin:@10.41.9.81:1521:LMEMSDBS"/>
+			<ID VALUE="ems51"/>
+			<PASSWD VALUE="ems2008"/>
+			<CHECK VALUE="SELECT 'X' FROM DUAL"/>
+		</CONNECT>
+		<EXECSQL><![CDATA[
+			SELECT COUNT(*) FROM FML_ADP_APL_LIST WHERE INPUT_DATA='${INPUT_DATA}'
+		]]></EXECSQL>
+	</COUNT>
+</INFO>
+

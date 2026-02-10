@@ -1,0 +1,228 @@
+<?xml version="1.0" encoding="euc-kr"?>
+<!DOCTYPE CONF SYSTEM "./pluto_conf.dtd">
+<CONF>
+	<MAP name="div_base" value="/Product/morpheus/sems/batch/81_lmemdbs01"/>
+	<MAP name="log_base" value="/log/morpheus/EMS_RULE_BAT"/>
+	<MAP name="data_base" value="/data/morpheus/EMS_RULE_BAT"/>
+	<!-- 사용안함 lsw
+	<MAP name="sms_base" value="/NFS_ems/alert_sms"/>
+	<MAP name="upload.command.dir" value="/oracle/product/11g/db/bin"/>
+	-->
+	<!--
+	<MAP name="upload.command.dir" value="/Product/oracle/app/product/19c/client_1/bin"/>
+	-->
+	<MAP name="upload.command.dir" value="/Product/oracle/client/19c/bin"/>
+	<MAP name="db_type" value="oracle"/>
+
+	<SERVER name="DataConvert ( PLUTO ENGINE )"/>
+	<PARAM>
+		<class name="pluto.config.eMsSystem"/>
+		<ext name="error.mail.header"><![CDATA[
+From: "JUPITER" <auto30@user.net>
+To: "JUPITER" <ems_user@user.net>
+Subject: JUPITER ( EMS50 amail) 데이터분리규칙 레포트
+MIME-Version: 1.0
+X-Mailer: eMs Version3.0
+Content-Type: text/plain;charset="euc-kr"
+Content-Transfer-Encoding: 8bit
+		]]></ext>
+	</PARAM>
+	<LOCALE>
+		<var name="ems.charset" value="KSC5601"/>
+		<var name="ems.file.in.charset" value="KSC5601"/>
+		<var name="ems.file.out.charset" value="KSC5601"/>
+	</LOCALE>
+	<LOGCHANNEL>
+		<CHANNEL ID="DB_LOG">
+			<class name="pluto.common.log.TimeStampLogChannel"/>
+			<SYS-ECHO value="false"/>
+			<THREAD-ECHO value="false"/>
+			<TIME-ECHO value="false"/>
+			<DIRECTORY value="${log_base}/agent_log" subdir="true"/>
+			<PREFIX value="db_"/>
+			<SURFIX value=".log"/>
+			<TIMESTAMP value="yyyyMMddHH"/>
+		</CHANNEL>
+		<CHANNEL ID="TRACE">
+			<class name="pluto.common.log.TimeStampLogChannel"/>
+			<SYS-ECHO value="true"/>
+			<THREAD-ECHO value="true"/>
+			<TIME-ECHO value="true"/>
+			<DIRECTORY value="${log_base}/trace" subdir="true"/>
+			<PREFIX value="send_trace_"/>
+			<SURFIX value=".log"/>
+			<TIMESTAMP value="yyyyMMddHH"/>
+		</CHANNEL>
+		<CHANNEL ID="FTP_TRACE">
+			<class name="pluto.common.log.TimeStampLogChannel"/>
+			<SYS-ECHO value="true"/>
+			<THREAD-ECHO value="true"/>
+			<TIME-ECHO value="true"/>
+			<DIRECTORY value="${log_base}/trace" subdir="true"/>
+			<PREFIX value="ftp_send_"/>
+			<SURFIX value=".log"/>
+			<TIMESTAMP value="yyyyMMddHH"/>
+		</CHANNEL>
+	</LOGCHANNEL>
+	<INIT>
+		<TARGET name="TRACER" type="xml">
+			<class name="pluto.lang.Tracer"/>
+			<level value="info"/>
+			<LOGGER ID="TRACE"/>
+		</TARGET>
+		<TARGET name="FTP_TRACER" type="xml">
+			<class name="pluto.log.FTPSendLogger"/>
+			<LOGGER ID="FTP_TRACE"/>
+		</TARGET>
+		
+		<TARGET name="FILE ELEMENTS">
+			<class name="pluto.io.FileElement"/>
+			<var name="index.file" value="pluto.io.LocalFileElement"/>
+			<var name="index.http" value="pluto.io.HttpFileElement"/>
+		</TARGET>
+		<TARGET name="SQL MANAGER">
+			<class name="pluto.config.SqlManager"/>
+			<var name="target.file" value="${div_base}/conf/sql/SQL_pluto_${db_type}_convert_main.xml"/>
+			<var name="ems.server.id" value="01"/>
+		</TARGET>
+		<TARGET name="REPORTER">
+			<class name="pluto.reporter.Reporter"/>
+			<var name="report.class" value="jupiter.reporter.EmailReporter"/>
+			<var name="return.path" value="${manager_email}"/>
+			<var name="send.email" value="${manager_email}"/>
+			<var name="store.url" value="${div_base}/report"/>
+		</TARGET>
+		<TARGET name="REPORT MESSAGE MANAGER">
+			<class name="pluto.config.ReportMessageManager"/>
+			<var name="info.file" value="${div_base}/conf/msg.properties"/>
+		</TARGET>		
+		<TARGET name="MAIN DB">
+			<!-- ConnectionPool 에서 eMsConnection의 init() method를 같이 invoke한다. -->
+			<class name="pluto.db.ConnectionPool"/>
+			<!-- Connection Pool 을 사용할때 설정
+			-->
+			<var name="pool.class" value="pluto.common.db.RecycleConnectionPool"/>
+			<var name="connection.class" value="pluto.common.db.RecycleableConnection"/>
+			<var name="basic.connection.class" value="pluto.common.db.NotPooledConnection"/>
+			<!-- 로깅할려면 로그 체널 아이디를 지정한다. -->
+			<var name="logger.id" value="DB_LOG"/>
+			<!-- 
+			EMS에서 사용하는 기본 커넥션의 리미트를 지정한다.
+			-->
+			<var name="pool.size" value="20"/>
+			<!-- Connection Pool 을 사용하지 않을때 설정
+			<var name="pool.class" value="pluto.db.DirectConnectionPool"/>
+			<var name="connection.class" value="pluto.db.NotPooledConnection"/>
+			-->
+			<!-- 설정 종료 -->
+			<var name="info.file" value="${div_base}/conf/out_db.properties"/>
+			<!-- 
+			002 테이블에 모든 정보가 있을 경우에는 'info' 
+			info.file에 여러 접속정보가 있고 해당 index가 지정될 경우에는 'index'
+			둘중에 하나를 지정한다. 기본값은 'info'로 지정된다.
+			-->
+			<var name="get.connection.type" value="info"/>
+			<!-- 
+			get.connection.type 이 index 로 되어 있을경우에는
+			접속정보를 가져오는 결과셋에서 어떤 컬럼이름을 연결 index로 사용할
+			것인지를 지정한다.
+			-->
+			<var name="get.connection.index" value="CONNECTION_INDEX"/>
+			<!--
+			커넥션을 모니터링 할것인지 말것인지를결정한다. true 면 10분동안 한 루틴을
+			통과하지 못하면 강제적으로 커넥션을 정리한다.
+			-->
+			<var name="connection.monitor.init" value="true"/>
+		</TARGET>
+		<TARGET name="MAIL SEND INSTANCE FACTORY" type="xml">
+			<!-- 컨텐트 파싱 클래스 지정 -->
+			<class name="pluto.lang.JobInstanceFactory"/>
+			<type value="F" state="00">
+				<Instance name="Task" class="markab.task.FixedFileUploadNBakupTask"/>
+			</type>
+			<type value="M" state="00">
+				<Instance name="Task" class="markab.task.DelimFileUploadTask"/>
+			</type>
+			<type value="D" state="00">
+				<Instance name="Task" class="markab.task.RemoteDBUploadTask"/>
+			</type>
+			<type value="RM" state="44">
+				<Instance name="Task" class="markab.task.UploadDataCleanTask"/>
+			</type>
+		</TARGET>
+		<TARGET name="Handler">
+			<class name="markab.task.AbstractDataHandlingTask"/>
+			<!-- TO-BE에 맞도록 수정 lsw
+			<var name="xml.base.url" value="${div_base}/div_xml"/>
+			-->
+			<var name="xml.base.url" value="/NFS_ems/data_convert/div_xml"/>
+			
+			<var name="data.base.url" value="${data_base}/div_data"/>
+			<var name="out.base.directory" value="${data_base}/work"/>
+			<var name="bak.base.directory" value="${data_base}/bakup"/>
+			<var name="upload.file.info.class.name" value="markab.module.DataFileUploadOracle"/>
+		</TARGET>
+		<TARGET name="TASK MANAGER">
+			<!-- TaskManager 관련 설정 -->
+			<class name="pluto.schedule.TaskManager"/>
+			<var name="worker.size" value="10"/>
+			<var name="check.interval" value="5000"/>
+		</TARGET>
+		
+		<TARGET name="DataDivScheduleExecTask">
+			<class name="markab.task.DataDivScheduleExecTask"/>
+			<var name="data.base.url" value="${data_base}/div_data"/>
+			<var name="out.base.directory" value="${data_base}/work"/>
+			<var name="data.unformatted.back" value="${data_base}/bakup/unformatted"/>
+			<var name="loader.command.dir" value="${upload.command.dir}" />
+		</TARGET>
+		
+		<!-- 1.url^2.datafile dir^3.backup dir ex)
+		ftp://ems:ems!@10.25.9.101^testdata^backup -->
+		<!-- 테스트용 임시 막음-->
+		<TARGET name="GetRemoteFileTask">
+			<class name="modules.ftp.GetRemoteFileTask"/>
+	<!-- our server
+	<var name="remote.ftp.url" value="sftp://morpheus:morpheus!761@127.0.0.1^/nfsshared/ftp/ems/send/data^backup"/>
+	-->
+	<!--TARGET SERVER-->
+	<var name="remote.ftp.url" value="sftp://emsftp:emsftp!1110@172.17.2.111^/nfsshared/ftp/ems/send/data^backup"/>
+	
+			<var name="dest.datastore.path" value="${data_base}/div_data"/>
+			<var name="send.done.ext" value="FIN"/>
+		</TARGET>
+		
+		
+		<!-- 롯데카드용. 안쓰는것으로 판단.
+		<TARGET name="SET SMART MESSAGE">
+			<class name="modules.lottecard.task.SmartMessage"/>
+			<var name="sms.list.path" value="${sms_base}/sendlist/list.txt"/>
+			<var name="sms.send.cmd" value="${sms_base}/util/smssend"/>
+			<var name="sms.proc.log" value="${sms_base}/proclog/result.txt"/>
+			<var name="sms.column.count" value="3"/>
+			
+		</TARGET>
+		-->
+		
+		<TASK name="SCHEDULE CHECK TASK" type="interval" cycle="60000">
+			<class name="markab.task.DataDivScheduleExecTask"/>
+		</TASK>
+		<!-- 테스트용 임시 막음
+		<TASK name="GET REMOTE FILE TASK" type="interval" cycle="600">
+			<class name="modules.ftp.GetRemoteFileTask"/>
+		</TASK>
+		-->
+		<!---->
+		<TASK name="GET REMOTE FILE TASK" type="interval" cycle="60000">
+			<class name="modules.ftp.GetRemoteFileTask"/>
+		</TASK>		
+		
+		<!-- 서버 통신
+		<TASK name="ServerActorListener" type="thread" cycle="60000">
+			<class name="pluto.net.communicator.CommunicationServerActivator"/>
+			<var name="listener.port" value="9991"/>
+			<var name="listener.quesize" value="10"/>
+		</TASK>
+		-->
+	</INIT>
+</CONF>
