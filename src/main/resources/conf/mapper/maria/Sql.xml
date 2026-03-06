@@ -1,0 +1,3176 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="mapper.Sql">
+
+    <!-- DB connection test -->
+    <select id="selectOne" resultType="integer">
+        SELECT 1
+    </select>
+    <select id="selectTest" resultType="hashmap">
+    <!-- 문법 테스트 용도
+		1. toString() 붙여도 동작
+		2. CDATA 안에서 숫자 연산 동작    
+      -->
+        WITH RECURSIVE numbers AS (
+		    SELECT 1 AS RNUM
+		    UNION ALL
+		    SELECT RNUM + 1
+		    FROM numbers
+		    WHERE rnum &lt; 20
+		)
+		SELECT *
+		FROM numbers
+		where 1=1
+		<if test="select == '01'.toString()">
+		AND 2 = 2
+		</if>
+        AND RNUM BETWEEN #{startCnt} AND <![CDATA[ #{startCnt} +  #{limitCnt} ]]>
+    </select>
+    
+    <resultMap id="apiSrvrInfo" type="ApiSrvrInfo">
+        <result column="FIXED" property="fixed"/>
+        <result column="SRVR_ID" property="srvrId"/>
+        <result column="SRVR_IP" property="srvrIp"/>
+        <result column="CHK_TM" property="chkTm"/>
+    </resultMap>
+    
+    <resultMap id="apiKeyMngt" type="ApiKeyMngt">
+        <result column="TRANS_KEY" property="transKey"/>
+        <result column="SYSTEM_ID" property="systemId"/>
+        <result column="USER_ID" property="userId"/>
+        <result column="ISSUED_DATE" property="issuedDate"/>
+        <result column="KEY_EXPIRED_DATE" property="keyExpiredDate"/>
+        <result column="TOKEN_EXPIRED_PERIOD" property="tokenExpiredPeriod"/>
+    </resultMap>    
+    
+    <resultMap id="apiTokenMngt" type="ApiTokenMngt">
+        <result column="TOKEN" property="token"/>
+        <result column="USE_YN" property="useYn"/>
+        <result column="REG_DATE" property="regDate"/>
+        <result column="TOKEN_EXPIRED_DATE" property="tokenExpiredDate"/>
+        <result column="TRANS_KEY" property="transKey"/>
+    </resultMap>    
+    <resultMap id="sendHistory01" type="SendHistory01">
+        <result column="RNUM" property="rnum"/>
+        <result column="MAIL_TYPE" property="mailType"/>
+        <result column="CNO" property="cno"/>
+        <result column="MAIL_TITLE" property="mailNm"/>
+        <result column="CUST_NM" property="custNm"/>
+        <result column="CUST_EM" property="custEm"/>
+        <result column="SEND_DT" property="sendDt"/>
+        <result column="OPEN_TIME" property="openTime"/>
+        <result column="SEND_STATUS" property="sendStatus"/>
+        <result column="SEND_MSG" property="sendMsg"/>
+        <result column="TASK_NO" property="taskNo"/>
+        <result column="PLAN_USER_ID" property="planUserId"/>
+    </resultMap>  
+    <resultMap id="sendHistory03" type="SendHistory03">
+        <result column="RNUM" property="rnum"/>
+        <result column="CNO" property="cno"/>
+        <result column="MAIL_TITLE" property="mailNm"/>
+        <result column="CUST_NM" property="custNm"/>
+        <result column="CUST_EM" property="custEm"/>
+        <result column="REG_DT" property="regDt"/>
+    </resultMap>              
+    
+    
+    <resultMap id="emsTemplateList" type="EmsTemplateList">
+        <result column="TASK_NO" property="taskNo"/>
+        <result column="TASK_NM" property="taskNM"/>
+        <result column="SEND_REPEAT" property="sendRepeat"/>
+        <result column="MAIL_TITLE" property="mailTitle"/>
+        <result column="USESYSTEM" property="useSystem"/>
+        <result column="RNUM" property="no"/>
+    </resultMap>   
+    
+    <resultMap id="emsTemplateDetail" type="EmsTemplateDetail">
+        <result column="CONT_FILE" property="contFile"/>
+    </resultMap>   
+
+    <resultMap id="resendMngt" type="ResendMngt">
+        <result column="SEG_NO" property="segNo"/>
+        <result column="BIZKEY" property="bizKey"/>
+        <result column="REG_ID" property="regId"/>
+        <result column="REG_DT" property="regDt"/>
+        <result column="RESEND_DT" property="resendDt"/>
+        <result column="RESEND_YN" property="resendYn"/>
+        <result column="TASK_NO" property="taskNo"/>
+    </resultMap> 
+
+    <resultMap id="oggData" type="OggData">
+        <result column="BIZKEY" property="bizkey"/>
+        <result column="MEMBER_ID" property="memberId"/>
+        <result column="SEND_TIME" property="sendTime"/>
+        <result column="DELIVER_TIME" property="deliverTime"/>
+        <result column="CLICK_TIME" property="clickTime"/>
+        <result column="OPEN_TIME" property="opentime"/>
+        <result column="ERROR_CODE" property="errorCode"/>
+    </resultMap>    
+    
+    <resultMap id="dailyReport" type="DailyReport">
+        <result column="MAP0" property="map0"/>
+        <result column="MAP1" property="map1"/>
+        <result column="MAP2" property="map2"/>
+        <result column="MAP3" property="map3"/>
+        <result column="MAP4" property="map4"/>
+        <result column="USER_ID" property="userId"/>
+        <result column="USER_NM" property="userNm"/>
+        <result column="USER_EM" property="userEm"/>
+    </resultMap>            
+    <select id="selectApiSrvrInfo" parameterType="map" resultMap="apiSrvrInfo">
+        select 
+        	FIXED,
+			SRVR_ID,
+			SRVR_IP,
+			CHK_TM
+		FROM T_API_SRVR_INFO 
+	</select>
+	
+    <insert id="insertApiSrvrInfo" parameterType="ApiSrvrInfo">
+    INSERT INTO T_API_SRVR_INFO
+		(FIXED, 
+		SRVR_ID, 
+		SRVR_IP,
+		CHK_TM 
+		)
+	VALUES (
+		#{fixed}, 
+		#{srvrId},
+		#{srvrIp},
+		#{chkTm}
+		)
+	</insert>	
+
+    <insert id="updateApiSrvrInfo" parameterType="ApiSrvrInfo">
+    UPDATE T_API_SRVR_INFO SET 
+    SRVR_ID = #{srvrId},
+    SRVR_IP = #{srvrIp},
+    CHK_TM = #{chkTm}
+    WHERE 1=1
+    AND FIXED = #{fixed}
+	</insert>	
+
+
+    <select id="selectApiKeyMngtInfo" parameterType="ApiKeyMngt" resultMap="apiKeyMngt">
+        select 
+			TRANS_KEY,
+			SYSTEM_ID,
+			USER_ID,
+			ISSUED_DATE,
+			KEY_EXPIRED_DATE,
+			TOKEN_EXPIRED_PERIOD
+		FROM T_API_KEY_MNGT 
+		WHERE 1=1
+		AND TRANS_KEY=#{transKey}
+	</select>
+
+    <select id="selectApiTokenMngtInfo" parameterType="ApiKeyMngt" resultMap="apiTokenMngt">
+        select 
+			TOKEN,
+			USE_YN,
+			REG_DATE,
+			TOKEN_EXPIRED_DATE,
+			TRANS_KEY
+		FROM T_API_TOKEN_MNGT 
+		WHERE 1=1
+		AND TRANS_KEY=#{transKey}
+		AND USE_YN = 'Y'
+	</select>
+	
+    <insert id="insertApiTokenMngtInfo" parameterType="ApiTokenMngt">
+    INSERT INTO T_API_TOKEN_MNGT
+		(TOKEN,
+		USE_YN, 
+		REG_DATE,
+		TOKEN_EXPIRED_DATE,
+		TRANS_KEY 
+		)
+	VALUES (
+		#{token},
+		#{useYn},
+		#{regDate},
+		#{tokenExpiredDate},
+		#{transKey}
+		)
+	</insert>
+	
+	
+    <select id="selectApiTokenMngtInfoByToken" parameterType="ApiTokenMngt" resultMap="apiTokenMngt">
+        select 
+			TOKEN,
+			USE_YN,
+			REG_DATE,
+			TOKEN_EXPIRED_DATE,
+			TRANS_KEY
+		FROM T_API_TOKEN_MNGT 
+		WHERE 1=1
+		AND TOKEN=#{token}
+		AND USE_YN = 'Y'
+	</select>
+		
+    <update id="updateApiTokenMngtInfo" parameterType="ApiTokenMngt">
+    UPDATE T_API_TOKEN_MNGT SET 
+    USE_YN = #{useYn},
+    REG_DATE = #{regDate},
+    TOKEN_EXPIRED_DATE = #{tokenExpiredDate},
+    TRANS_KEY= #{transKey}
+    WHERE 1=1
+    AND TOKEN = #{token}
+	</update>
+	
+	<select id="selectEmsTemplateList" parameterType="EmsTemplateList" resultMap="emsTemplateList">
+		SELECT *
+		FROM
+			(
+			SELECT
+				ROW_NUMBER() OVER (ORDER BY A.TASK_NO) AS RNUM,
+				A.*
+			FROM
+				(
+					SELECT 
+						TASK_NO,
+						TASK_NM,
+						SEND_REPEAT,
+						MAIL_TITLE
+					FROM NEO_TASK
+					WHERE 1=1
+					<if test="taskNo != null">
+						AND TASK_NO = #{taskNo}
+					</if>
+					<if test="taskNM != null">
+						AND TASK_NM LIKE CONCAT('%', #{taskNM}, '%')
+					</if>
+					<if test="sendRepeat != null">
+						AND SEND_REPEAT = #{sendRepeat}
+					</if>
+					<if test="mailTitle != null">
+						AND MAIL_TITLE LIKE CONCAT('%', #{mailTitle}, '%')
+					</if>
+					AND STATUS = '000'
+				) A
+			) A2
+		WHERE 1=1
+		<if test="startCnt != null">
+			AND RNUM BETWEEN #{startCnt} AND <![CDATA[ #{startCnt} +  #{limitCnt} ]]>
+		</if>
+	</select>
+	
+	<select id="selectEmsTemplateDetail" parameterType="EmsTemplateDetail" resultMap="emsTemplateDetail">
+		SELECT CONT_FILE
+		FROM NEO_TASK_FILE
+		WHERE 1=1
+		AND TASK_NO = #{taskNo}
+	</select>
+	
+	
+    <select id="getSendHistory01" parameterType="SrchSendHistory" resultMap="sendHistory01">
+	SELECT * FROM (
+			SELECT 
+			ROW_NUMBER() OVER (ORDER BY A.SEND_DATE ${ordering}) AS RNUM /*순번*/
+			, IFNULL(A.MAIL_TYPE, '03') AS MAIL_TYPE /*TO_DO*/
+			, A.CUST_ID AS CNO/*멤버스고객번호*/
+			, A.MAIL_TITLE AS MAIL_TITLE/*메일명*/
+			, A.CUST_NM/*고객명*/
+			, A.CUST_EM/*이메일*/
+			, DATE_FORMAT(A.SEND_DATE, '%Y%m%d%H%i%s') AS SEND_DT/*발송일시*/
+			, DATE_FORMAT(A.OPEN_TIME, '%Y%m%d%H%i%s') AS OPEN_TIME/*오픈일시*/
+			,CASE WHEN A.SEND_RCODE = '000' THEN '성공' ELSE '실패' END	AS SEND_STATUS /*발송상태*/
+			,A.SEND_MSG AS SEND_MSG/*발송구분*/
+			,A.TASK_NO AS TASK_NO/*캠페인 아이디*/
+			,A.PLAN_USER_ID AS PLAN_USER_ID/*발송자(서식담당자)*/
+			FROM 
+			(
+				(
+				SELECT 
+				    RS.MAIL_TYPE,
+                    RS.CUST_ID,
+                    RS.MAIL_TITLE,
+                    RS.CUST_NM,
+                    RS.CUST_EM,
+                    RS.SEND_DATE,
+                    RS.OPEN_TIME,
+                    RS.SEND_RCODE,
+                    RS.SEND_MSG,
+                    RS.TASK_NO,
+                    NT.PLAN_USER_ID
+				FROM REAL_SENDLOG RS
+				LEFT OUTER JOIN NEO_TASK NT
+				ON RS.TASK_NO = NT.TASK_NO
+				WHERE 1=1
+				<if test="from != null and from != ''">
+				AND RS.send_date &gt;= STR_TO_DATE(#{from}, '%Y%m%d') 
+				AND RS.PART_YM &gt;= STR_TO_DATE(CONCAT(substr(#{from},1,6), '01'), '%Y%m%d')
+				</if>
+				<if test="to != null and to != ''">
+				AND RS.send_date &lt;= STR_TO_DATE(CONCAT(#{to}, '235959'), '%Y%m%d%H%i%s') 	
+				AND RS.PART_YM &lt;= STR_TO_DATE(CONCAT(substr(#{to},1,6), '01'), '%Y%m%d')		
+				</if>
+				<if test="select == '01'.toString()">
+				AND RS.cust_id = #{srchText}
+				</if>
+				<if test="select == '02'.toString()">
+				AND RS.CUST_NM = #{srchText} /* TODO: FNC_URACLE_ENCRYPT - MariaDB UDF 이관 필요 */
+				</if>
+				<if test="select == '03'.toString()">
+				AND RS.CUST_EM = #{srchText} /* TODO: FNC_URACLE_ENCRYPT - MariaDB UDF 이관 필요 */
+				</if> 
+                <if test="type == '01'.toString()">
+                AND RS.CALL_TASK_CD = '01'          
+                </if>                   
+                <if test="type == '02'.toString()">
+                AND RS.CALL_TASK_CD IN ('01','02')          
+                </if>   		
+				)
+				UNION ALL 
+				(
+				SELECT 
+				    NS.MAIL_TYPE,
+				    NS.CUST_ID,
+				    NS.MAIL_TITLE,
+                    NS.CUST_NM,
+                    NS.CUST_EM,
+                    NS.SEND_DATE,
+                    NS.OPEN_TIME,
+                    NS.SEND_RCODE,
+                    NS.SEND_MSG,
+                    NS.TASK_NO,
+                    NT.PLAN_USER_ID
+				FROM NEO_SENDLOG NS
+				LEFT OUTER JOIN NEO_TASK NT
+				ON NS.TASK_NO = NT.TASK_NO
+				WHERE 1=1
+				<if test="from != null and from != ''">
+				AND NS.send_date &gt;= STR_TO_DATE(#{from}, '%Y%m%d') 
+				AND NS.PART_YM &gt;= STR_TO_DATE(CONCAT(substr(#{from},1,6), '01'), '%Y%m%d')
+				</if>
+				<if test="to != null and to != ''">
+				AND NS.send_date &lt;= STR_TO_DATE(CONCAT(#{to}, '235959'), '%Y%m%d%H%i%s')
+				AND NS.PART_YM &lt;= STR_TO_DATE(CONCAT(substr(#{to},1,6), '01'), '%Y%m%d')		
+				</if>
+				<if test="select == '01'.toString()">
+				AND NS.cust_id = #{srchText}
+				</if>
+				<if test="select == '02'.toString()">
+				AND NS.CUST_NM = #{srchText} /* TODO: FNC_URACLE_ENCRYPT - MariaDB UDF 이관 필요 */
+				</if>
+				<if test="select == '03'.toString()">
+				AND NS.CUST_EM = #{srchText} /* TODO: FNC_URACLE_ENCRYPT - MariaDB UDF 이관 필요 */
+				</if> 			
+                <if test="type == '01'.toString()">
+                AND NS.CALL_TASK_CD = '01'          
+                </if>   				
+                <if test="type == '02'.toString()">
+                AND NS.CALL_TASK_CD IN ('01','02')          
+                </if>                   
+				)
+			) A
+		) A2
+		WHERE 1=1
+		AND RNUM BETWEEN #{startCnt} AND <![CDATA[ #{startCnt} +  #{limitCnt} ]]>
+	</select>	
+    <select id="getSendHistory03" parameterType="SrchSendHistory" resultMap="sendHistory03">
+	SELECT * FROM (
+			SELECT 
+			ROW_NUMBER() OVER (ORDER BY A.REG_DT) AS RNUM /*순번*/
+			, A.ID AS CNO/*멤버스고객번호*/
+			,'' AS MAIL_TITLE/*메일명*/
+			, A.NAME AS CUST_NM/*고객명*/
+			, A.EMAIL AS CUST_EM/*이메일*/
+			, A.REG_DT AS REG_DT/*발송일시*/
+			FROM 
+			(
+				SELECT 
+                    ID,
+                    NAME,
+                    EMAIL,
+                    REG_DT			 
+				FROM REAL_SEGMENT_DATA
+				WHERE 1=1
+				<if test="from != null and from != ''">
+				AND REG_DT &gt;= STR_TO_DATE(#{from}, '%Y%m%d') 
+				AND SEND_DT &gt;= STR_TO_DATE(#{from}, '%Y%m%d')
+				</if>
+				<if test="to != null and to != ''">
+				AND REG_DT &lt;= STR_TO_DATE(#{to}, '%Y%m%d')
+				AND SEND_DT &lt;= STR_TO_DATE(#{to}, '%Y%m%d')	
+				</if>
+				<if test="select == '01'.toString()">
+				AND ID = #{srchText}
+				</if>
+				<if test="select == '02'.toString()">
+				AND NAME = #{srchText} /* TODO: FNC_URACLE_ENCRYPT - MariaDB UDF 이관 필요 */
+				</if>
+				<if test="select == '03'.toString()">
+				AND EMAIL = #{srchText} /* TODO: FNC_URACLE_ENCRYPT - MariaDB UDF 이관 필요 */
+				</if> 
+			) A
+		) A2
+		WHERE 1=1
+		AND RNUM BETWEEN #{startCnt} AND <![CDATA[ #{startCnt} +  #{limitCnt} ]]>
+	</select>		
+	
+	<select id="chkRealSegmentData" parameterType="RealSendMail" resultType="integer">
+    SELECT COUNT(1) from REAL_SEGMENT_DATA WHERE BIZKEY = #{bizkey}
+    </select>   
+	
+    <insert id="insertRealSegmentData" parameterType="RealSendMail">
+    INSERT INTO REAL_SEGMENT_DATA
+		(BIZKEY,
+		ID,
+		NAME,
+		EMAIL,
+		ENCKEY,
+		SEND_DT,
+		MAP1,
+		MAP2,
+		MAP3,
+		MAP4,
+		MAP5,
+		MAP6,
+		MAP7,
+		MAP8,
+		MAP9,
+		MAP10,
+		MAP11,
+		MAP12,
+		MAP13,
+		MAP14,
+		MAP15,
+		MAP16,
+		MAP17,
+		MAP18,
+		MAP19,
+		MAP20,
+		MAP21,
+		MAP22,
+		MAP23,
+		MAP24,
+		MAP25,
+		MAP26,
+		MAP27,
+		MAP28,
+		MAP29,
+		MAP30,
+		ATTACHFILE01,
+		ATTACHFILE02,
+		ATTACHFILE03
+		ATTACHFILE04,
+		ATTACHFILE05,
+		PARAM0,
+		PARAM1,
+		PARAM2,
+		PARAM3,
+		PARAM4,
+		APP_SEQ,
+		ALIAS_NO,
+		SEND_NAME,
+		SEND_EMAIL,
+		SUBJECT,
+		CONTENTS,
+		METADATA,
+		METALIST
+		)
+	VALUES (
+		#{bizkey},
+		#{id},
+		#{name},
+		#{email},
+		#{enckey},
+		#{senddt},
+		#{map1},
+		#{map2},
+		#{map3},
+		#{map4},
+		#{map5},
+		#{map6},
+		#{map7},
+		#{map8},
+		#{map9},
+		#{map10},
+		#{map11},
+		#{map12},
+		#{map13},
+		#{map14},
+		#{map15},
+		#{map16},
+		#{map17},
+		#{map18},
+		#{map19},
+		#{map20},
+		#{map21},
+		#{map22},
+		#{map23},
+		#{map24},
+		#{map25},
+		#{map26},
+		#{map27},
+		#{map28},
+		#{map29},
+		#{map30},
+		#{attachFile01},
+		#{attachFile02},
+		#{attachFile03},
+		#{attachFile04},
+		#{attachFile05}
+        #{param0},
+        #{param1},
+        #{param2},
+        #{param3},
+        #{param4},
+		0,
+		#{aliasno},
+		#{sendname},
+		#{sendemail},
+		#{subject},
+		#{contents},
+		#{metadata},
+		#{metalist}
+		)
+	</insert>
+	
+    <select id="selectResendMngtList" parameterType="string" resultMap="resendMngt">
+    SELECT
+        SEG_NO,
+        BIZKEY,
+        REG_ID,
+        REG_DT,
+        RESEND_DT,
+        RESEND_YN, 
+        TASK_NO
+    FROM T_RESEND_MNGT
+    WHERE 1=1
+    AND RESEND_YN = #{yN}
+    </select>
+    
+    <update id="updateResendMngt" parameterType="ResendMngt">
+    UPDATE T_RESEND_MNGT SET 
+    RESEND_YN = #{resendYn},
+    RESEND_DT = #{resendDt}
+    WHERE 1=1
+    AND SEG_NO = #{segNo}
+    </update>
+    
+    <insert id="insertCpEdmNewList" parameterType="map">
+    INSERT INTO EDM_NEW_LIST_REAL (INPUT_DATA,
+        DATA_GUBUN,
+        CNO,
+        FML_INC_YN,
+        CUST_GUBUN,
+        MBR_RRNO,
+        CST_NM,
+        EMAIL,
+        EMAIL_CHANGE_YN,
+        ACCEPT_YN,
+        LAST_REMAIN_P,
+        CURR_RESERVE_P,
+        CURR_USE_P,
+        CURR_EXPIRE_P,
+        CURR_REMAIN_P,
+        USABLE_P,
+        NEXT_EXPIRE_P,
+        CUMULATE_P,
+        SK_USABLE_P,
+        NEXT2_EXPIRE_P,
+        BRID_DT,
+        WORKDAY,
+        FILESEQ,
+        CD_RES_PT,
+        CD_X_RES_PT,
+        APP_SEQ,
+        APP_UUID,
+        APP_UPDATED,
+        ALIAS_NO,
+        TASK_NO,
+        RESEND_YN)
+    SELECT 
+            A.INPUT_DATA, 
+            A.DATA_GUBUN, 
+            A.CNO, 
+            A.FML_INC_YN, 
+            A.CUST_GUBUN, 
+            A.MBR_RRNO, 
+            A.CST_NM, 
+            A.EMAIL, 
+            A.EMAIL_CHANGE_YN, 
+            A.ACCEPT_YN, 
+            A.LAST_REMAIN_P, 
+            A.CURR_RESERVE_P, 
+            A.CURR_USE_P, 
+            A.CURR_EXPIRE_P, 
+            A.CURR_REMAIN_P, 
+            A.USABLE_P, 
+            A.NEXT_EXPIRE_P, 
+            A.CUMULATE_P, 
+            A.SK_USABLE_P, 
+            A.NEXT2_EXPIRE_P, 
+            A.BRID_DT, 
+            A.WORKDAY,
+            A.FILESEQ, 
+            A.CD_RES_PT, 
+            A.CD_X_RES_PT,
+            0 AS APP_SEQ,
+            '' AS APP_UUID,
+            '' AS APP_UPDATED,
+            #{taskNo} as ALIAS_NO,
+            '' AS TASK_NO,
+            'Y' AS RESEND_YN            
+        FROM EDM_NEW_LIST A 
+        WHERE 1=1
+        AND A.INPUT_DATA = #{inputData}
+        AND A.cno = #{cno}
+        AND A.workday = #{workDay}
+    </insert>
+    
+    <insert id="insertCpEmsTbAutoLodList" parameterType="map">
+    INSERT INTO EMS_TB_AUTO_LOD_LIST_REAL (WORKDAY,
+        SEQ,
+        MAIL_TYPE,
+        MEM_CNO,
+        CST_NM,
+        ELC_ADD,
+        INPUT_DATA,
+        FIELD1 ,
+        FIELD2 ,
+        FIELD3 ,
+        FIELD4 ,
+        FIELD5 ,
+        FIELD6 ,
+        FIELD7 ,
+        FIELD8 ,
+        FIELD9 ,
+        FIELD10 ,
+        FIELD11 ,
+        FIELD12 ,
+        FIELD13 ,
+        FIELD14 ,
+        FIELD15 ,
+        CLOB_FIELD1 ,
+        CLOB_FIELD2 ,
+        STATUS,
+        SEND_DATE,
+        APP_SEQ,
+        APP_UUID,
+        APP_UPDATED,
+        ALIAS_NO,
+        TASK_NO,
+        RESEND_YN     
+        )
+    SELECT
+        A.WORKDAY,
+        A.SEQ,
+        A.MAIL_TYPE,
+        A.MEM_CNO,
+        A.CST_NM,
+        A.ELC_ADD,
+        A.INPUT_DATA,
+        A.FIELD1 ,
+        A.FIELD2 ,
+        A.FIELD3 ,
+        A.FIELD4 ,
+        A.FIELD5 ,
+        A.FIELD6 ,
+        A.FIELD7 ,
+        A.FIELD8 ,
+        A.FIELD9 ,
+        A.FIELD10 ,
+        A.FIELD11 ,
+        A.FIELD12 ,
+        A.FIELD13 ,
+        A.FIELD14 ,
+        A.FIELD15 ,
+        A.CLOB_FIELD1 ,
+        A.CLOB_FIELD2 ,
+        A.STATUS,
+        '' AS SEND_DATE,
+        0 AS APP_SEQ,
+        '' AS APP_UUID,
+        '' AS APP_UPDATED,
+        #{taskNo} as ALIAS_NO,
+        '' AS TASK_NO,
+        'Y' AS RESEND_YN          
+    FROM EMS_TB_AUTO_LOD_LIST A
+    WHERE 1=1
+    AND A.WORKDAY=#{workDay}
+    AND A.SEQ=#{seq}
+    AND A.MAIL_TYPE=#{mailType}
+    AND A.MEM_CNO=#{memCno}
+    </insert> 
+    <insert id="insertCpEmsTbBigData" parameterType="map">
+    INSERT INTO EMS_TB_BIG_DATA (WORKDAY,
+        SEQ,
+        EML_TYP_C,
+        MEM_CNO,
+        CST_NM,
+        ELC_ADD,
+        EML_MSG_CN1 ,
+        EML_MSG_CN2 ,
+        EML_MSG_CN3 ,
+        EML_MSG_CN4 ,
+        EML_MSG_CN5 ,
+        EML_MSG_CN6 ,
+        EML_MSG_CN7 ,
+        EML_MSG_CN8 ,
+        EML_MSG_CN9 ,
+        EML_MSG_CN10,
+        EML_DTL_MSG_CN1 ,
+        EML_DTL_MSG_CN2 ,
+        EML_DTL_MSG_CN3 ,
+        STATUS,
+        SEND_DATE,
+        APP_SEQ,
+        APP_UUID,
+        APP_UPDATED,
+        ALIAS_NO,
+        TASK_NO,
+        RESEND_YN  
+        )
+    SELECT
+        #{newWorkDay} AS WORKDAY,
+        #{newSeq} AS SEQ,
+        A.EML_TYP_C,
+        A.MEM_CNO,
+        A.CST_NM,
+        A.ELC_ADD,
+        A.EML_MSG_CN1 ,
+        A.EML_MSG_CN2 ,
+        A.EML_MSG_CN3 ,
+        A.EML_MSG_CN4 ,
+        A.EML_MSG_CN5 ,
+        A.EML_MSG_CN6 ,
+        A.EML_MSG_CN7 ,
+        A.EML_MSG_CN8 ,
+        A.EML_MSG_CN9 ,
+        A.EML_MSG_CN10,
+        A.EML_DTL_MSG_CN1 ,
+        A.EML_DTL_MSG_CN2 ,
+        A.EML_DTL_MSG_CN3 ,
+        A.STATUS,
+        '' AS SEND_DATE,
+        0 AS APP_SEQ,
+        '' AS APP_UUID,
+        '' AS APP_UPDATED,
+        #{taskNo} as ALIAS_NO,
+        '' AS TASK_NO,
+        'Y' AS RESEND_YN  
+    FROM EMS_TB_BIG_DATA A
+    WHERE 1=1
+    AND A.WORKDAY =#{workDay}
+    AND A.SEQ = #{seq}
+    </insert> 
+    
+    <insert id="insertCpEmsTbDeepLink" parameterType="map">
+    INSERT INTO EMS_TB_DEEPLINK (WORKDAY,
+        SEQ,
+        EML_TYP_C,
+        MEM_CNO,
+        CST_NM,
+        ELC_ADD,
+        EML_MSG_CN1, 
+        EML_MSG_CN2 ,
+        EML_MSG_CN3 ,
+        EML_MSG_CN4 ,
+        EML_MSG_CN5 ,
+        EML_MSG_CN6 ,
+        EML_MSG_CN7 ,
+        EML_MSG_CN8 ,
+        EML_MSG_CN9 ,
+        EML_MSG_CN10,
+        EML_DTL_MSG_CN1, 
+        EML_DTL_MSG_CN2 ,
+        EML_DTL_MSG_CN3 ,
+        STATUS,
+        SEND_DATE,
+        APP_SEQ,
+        APP_UUID,
+        APP_UPDATED,
+        ALIAS_NO,
+        TASK_NO,
+        RESEND_YN   
+    )
+    SELECT 
+        #{newWorkDay} AS WORKDAY,
+        #{newSeq} AS SEQ,
+        A.EML_TYP_C,
+        A.MEM_CNO,
+        A.CST_NM,
+        A.ELC_ADD,
+        A.EML_MSG_CN1, 
+        A.EML_MSG_CN2 ,
+        A.EML_MSG_CN3 ,
+        A.EML_MSG_CN4 ,
+        A.EML_MSG_CN5 ,
+        A.EML_MSG_CN6 ,
+        A.EML_MSG_CN7 ,
+        A.EML_MSG_CN8 ,
+        A.EML_MSG_CN9 ,
+        A.EML_MSG_CN10,
+        A.EML_DTL_MSG_CN1, 
+        A.EML_DTL_MSG_CN2 ,
+        A.EML_DTL_MSG_CN3 ,
+        A.STATUS,
+        '' AS SEND_DATE,
+        0 AS APP_SEQ,
+        '' AS APP_UUID,
+        '' AS APP_UPDATED,
+        #{taskNo} as ALIAS_NO,
+        '' AS TASK_NO,
+        'Y' AS RESEND_YN          
+    FROM EMS_TB_DEEPLINK A
+    WHERE 1=1
+    AND A.WORKDAY =#{workDay}
+    AND A.SEQ = #{seq}
+    </insert>
+    
+    <insert id="insertCpEmsTbErmsList" parameterType="map">
+    INSERT INTO EMS_TB_ERMS_LIST (WORKDAY,
+        SEQ,
+        CNO,
+        CST_NM,
+        ELC_ADD,
+        ML_TIT,
+        CTG_NM,
+        RCP_DTTI_,
+        RLY_DT,
+        MBL_NO,
+        IQ_TIT_NM,
+        IQ_CN,
+        RLY_CN,
+        STATUS,
+        SEND_DATE,
+        APP_SEQ,
+        APP_UUID,
+        APP_UPDATED,
+        ALIAS_NO,
+        TASK_NO,
+        RESEND_YN
+    )
+    SELECT 
+        #{newWorkDay} AS WORKDAY,
+        #{newSeq} AS SEQ,
+        A.CNO,
+        A.CST_NM,
+        A.ELC_ADD,
+        A.ML_TIT,
+        A.CTG_NM,
+        A.RCP_DTTI_,
+        A.RLY_DT,
+        A.MBL_NO,
+        A.IQ_TIT_NM,
+        A.IQ_CN,
+        A.RLY_CN,
+        A.STATUS,
+        '' AS SEND_DATE,
+        0 AS APP_SEQ,
+        '' AS APP_UUID,
+        '' AS APP_UPDATED,
+        #{taskNo} as ALIAS_NO,
+        '' AS TASK_NO,
+        'Y' AS RESEND_YN        
+    FROM EMS_TB_ERMS_LIST A
+    WHERE 1=1
+    AND A.WORKDAY=#{workDay}
+    AND A.SEQ=#{seq}
+    AND A.CNO=#{cno}
+    </insert>
+    <insert id="insertCpEmsTbFdsList" parameterType="map">
+    INSERT INTO EMS_TB_FDS (WORKDAY,
+        SEQ,
+        EML_TYP_C,
+        MEM_CNO,
+        CST_NM,
+        ELC_ADD,
+        EML_MSG_CN1,
+        EML_MSG_CN2,
+        EML_MSG_CN3,
+        EML_MSG_CN4,
+        EML_MSG_CN5,
+        EML_MSG_CN6,
+        EML_MSG_CN7,
+        EML_MSG_CN8,
+        EML_MSG_CN9,
+        EML_MSG_CN10,
+        EML_DTL_MSG_CN1,
+        EML_DTL_MSG_CN2,
+        EML_DTL_MSG_CN3,
+        STATUS,
+        SEND_DATE,
+        APP_SEQ,
+        APP_UUID,
+        APP_UPDATED,
+        ALIAS_NO,
+        TASK_NO,
+        RESEND_YN
+    )
+    SELECT 
+        #{newWorkDay} AS WORKDAY,
+        #{newSeq} AS SEQ,
+        A.EML_TYP_C,
+        A.MEM_CNO,
+        A.CST_NM,
+        A.ELC_ADD,
+        A.EML_MSG_CN1,
+        A.EML_MSG_CN2,
+        A.EML_MSG_CN3,
+        A.EML_MSG_CN4,
+        A.EML_MSG_CN5,
+        A.EML_MSG_CN6,
+        A.EML_MSG_CN7,
+        A.EML_MSG_CN8,
+        A.EML_MSG_CN9,
+        A.EML_MSG_CN10,
+        A.EML_DTL_MSG_CN1,
+        A.EML_DTL_MSG_CN2,
+        A.EML_DTL_MSG_CN3,
+        A.STATUS,
+        A.SEND_DATE,
+        0 AS APP_SEQ,
+        '' AS APP_UUID,
+        '' AS APP_UPDATED,
+        #{taskNo} as ALIAS_NO,
+        '' AS TASK_NO,
+        'Y' AS RESEND_YN        
+    FROM EMS_TB_FDS A
+    WHERE 1=1
+    AND A.WORKDAY=#{workDay}
+    AND A.SEQ=#{seq}
+    </insert>    
+    <insert id="insertCpEmsTbHmPw" parameterType="map">
+    INSERT INTO EMS_TB_HM_PW (WORKDAY,
+        SEQ,
+        EML_TYP_C,
+        MEM_CNO,
+        CST_NM,
+        ELC_ADD,
+        EML_MSG_CN1, 
+        EML_MSG_CN2 ,
+        EML_MSG_CN3 ,
+        EML_MSG_CN4 ,
+        EML_MSG_CN5 ,
+        EML_MSG_CN6 ,
+        EML_MSG_CN7 ,
+        EML_MSG_CN8 ,
+        EML_MSG_CN9 ,
+        EML_MSG_CN10,
+        EML_DTL_MSG_CN1,
+        EML_DTL_MSG_CN2,
+        EML_DTL_MSG_CN3,
+        STATUS,
+        SEND_DATE,
+        APP_SEQ,
+        APP_UUID,
+        APP_UPDATED,
+        ALIAS_NO,
+        TASK_NO,
+        RESEND_YN  
+    )
+    SELECT 
+        #{newWorkDay} AS WORKDAY,
+        #{newSeq} AS SEQ,
+        A.EML_TYP_C,
+        A.MEM_CNO,
+        A.CST_NM,
+        A.ELC_ADD,
+        A.EML_MSG_CN1, 
+        A.EML_MSG_CN2 ,
+        A.EML_MSG_CN3 ,
+        A.EML_MSG_CN4 ,
+        A.EML_MSG_CN5 ,
+        A.EML_MSG_CN6 ,
+        A.EML_MSG_CN7 ,
+        A.EML_MSG_CN8 ,
+        A.EML_MSG_CN9 ,
+        A.EML_MSG_CN10,
+        A.EML_DTL_MSG_CN1,
+        A.EML_DTL_MSG_CN2,
+        A.EML_DTL_MSG_CN3,
+        A.STATUS,
+        '' AS SEND_DATE,
+        0 AS APP_SEQ,
+        '' AS APP_UUID,
+        '' AS APP_UPDATED,
+        #{taskNo} as ALIAS_NO,
+        '' AS TASK_NO,
+        'Y' AS RESEND_YN          
+    FROM EMS_TB_HM_PW A
+    WHERE 1=1
+    AND A.WORKDAY=#{workDay}
+    AND A.SEQ=#{seq}
+    </insert>
+    <insert id="insertCpEmsTbLmisCnfmList" parameterType="map">
+    INSERT INTO EMS_TB_LMIS_CNFM_LIST (INPUT_DATA,
+        DATA_GUBUN,
+        WORKDAY,
+        SEQ,
+        CST_NM,
+        ELC_ADD,
+        ML_CN,
+        STATUS,
+        SEND_DATE,
+        APP_SEQ,
+        APP_UUID,
+        APP_UPDATED,
+        ALIAS_NO,
+        TASK_NO,
+        RESEND_YN  
+    )
+    SELECT 
+        A.INPUT_DATA,
+        A.DATA_GUBUN,
+        #{newWorkDay} AS WORKDAY,
+        #{newSeq} AS SEQ,
+        A.CST_NM,
+        A.ELC_ADD,
+        A.ML_CN,
+        A.STATUS,
+        A.SEND_DATE,
+        0 AS APP_SEQ,
+        '' AS APP_UUID,
+        '' AS APP_UPDATED,
+        #{taskNo} as ALIAS_NO,
+        '' AS TASK_NO,
+        'Y' AS RESEND_YN          
+    FROM EMS_TB_LMIS_CNFM_LIST A
+    WHERE 1=1
+    AND A.INPUT_DATA=#{inputData}
+    AND A.DATA_GUBUN=#{dataGubun}
+    AND A.WORKDAY=#{workDay}
+    AND A.SEQ=#{seq}
+    </insert>
+    
+    
+    <insert id="insertCpEmsTbLmms" parameterType="map">
+    INSERT INTO EMS_TB_LMMS (WORKDAY,
+        SEQ,
+        EML_TYP_C,
+        MEM_CNO,
+        CST_NM,
+        ELC_ADD,
+        EML_MSG_CN1, 
+        EML_MSG_CN2,
+        EML_MSG_CN3, 
+        EML_MSG_CN4, 
+        EML_MSG_CN5, 
+        EML_MSG_CN6, 
+        EML_MSG_CN7, 
+        EML_MSG_CN8, 
+        EML_MSG_CN9, 
+        EML_MSG_CN10,
+        EML_DTL_MSG_CN1, 
+        EML_DTL_MSG_CN2, 
+        EML_DTL_MSG_CN3, 
+        STATUS,
+        SEND_DATE,
+        APP_SEQ,
+        APP_UUID,
+        APP_UPDATED,
+        ALIAS_NO,
+        TASK_NO,
+        RESEND_YN  
+    )
+    SELECT 
+        #{newWorkDay} AS WORKDAY,
+        #{newSeq} AS SEQ,
+        A.EML_TYP_C,
+        A.MEM_CNO,
+        A.CST_NM,
+        A.ELC_ADD,
+        A.EML_MSG_CN1, 
+        A.EML_MSG_CN2,
+        A.EML_MSG_CN3, 
+        A.EML_MSG_CN4, 
+        A.EML_MSG_CN5, 
+        A.EML_MSG_CN6, 
+        A.EML_MSG_CN7, 
+        A.EML_MSG_CN8, 
+        A.EML_MSG_CN9, 
+        A.EML_MSG_CN10,
+        A.EML_DTL_MSG_CN1, 
+        A.EML_DTL_MSG_CN2, 
+        A.EML_DTL_MSG_CN3, 
+        A.STATUS,
+        A.SEND_DATE,
+        0 AS APP_SEQ,
+        '' AS APP_UUID,
+        '' AS APP_UPDATED,
+        #{taskNo} as ALIAS_NO,
+        '' AS TASK_NO,
+        'Y' AS RESEND_YN          
+    FROM EMS_TB_LMMS A
+    WHERE 1=1
+    AND A.WORKDAY=#{workDay}
+    AND A.SEQ=#{seq}
+    </insert>  
+    
+    <insert id="insertCpEmsTbLpoint" parameterType="map">
+    INSERT INTO EMS_TB_LPOINT (WORKDAY, 
+        SEQ, 
+        EML_TYP_C, 
+        MEM_CNO, 
+        CST_NM, 
+        ELC_ADD, 
+        EML_MSG_CN1, 
+        EML_MSG_CN2, 
+        EML_MSG_CN3, 
+        EML_MSG_CN4, 
+        EML_MSG_CN5, 
+        EML_MSG_CN6, 
+        EML_MSG_CN7, 
+        EML_MSG_CN8, 
+        EML_MSG_CN9, 
+        EML_MSG_CN10, 
+        EML_DTL_MSG_CN1, 
+        EML_DTL_MSG_CN2, 
+        EML_DTL_MSG_CN3, 
+        STATUS, 
+        SEND_DATE,
+        APP_SEQ,
+        APP_UUID,
+        APP_UPDATED,
+        ALIAS_NO,
+        TASK_NO,
+        RESEND_YN  
+    )
+    SELECT 
+        #{newWorkDay} AS WORKDAY,
+        #{newSeq} AS SEQ,
+        A.EML_TYP_C, 
+        A.MEM_CNO, 
+        A.CST_NM, 
+        A.ELC_ADD, 
+        A.EML_MSG_CN1, 
+        A.EML_MSG_CN2, 
+        A.EML_MSG_CN3, 
+        A.EML_MSG_CN4, 
+        A.EML_MSG_CN5, 
+        A.EML_MSG_CN6, 
+        A.EML_MSG_CN7, 
+        A.EML_MSG_CN8, 
+        A.EML_MSG_CN9, 
+        A.EML_MSG_CN10, 
+        A.EML_DTL_MSG_CN1, 
+        A.EML_DTL_MSG_CN2, 
+        A.EML_DTL_MSG_CN3, 
+        A.STATUS, 
+        A.SEND_DATE,
+        0 AS APP_SEQ,
+        '' AS APP_UUID,
+        '' AS APP_UPDATED,
+        #{taskNo} as ALIAS_NO,
+        '' AS TASK_NO,
+        'Y' AS RESEND_YN          
+    FROM EMS_TB_LPOINT A
+    WHERE 1=1
+    AND A.WORKDAY=#{workDay}
+    AND A.SEQ=#{seq}
+    </insert>      
+ 
+    <insert id="insertCpEmsTbOners" parameterType="map">
+    INSERT INTO EMS_TB_ONERS (WORKDAY, 
+        SEQ, 
+        EML_TYP_C, 
+        MEM_CNO, 
+        CST_NM, 
+        ELC_ADD, 
+        EML_MSG_CN1, 
+        EML_MSG_CN2, 
+        EML_MSG_CN3, 
+        EML_MSG_CN4, 
+        EML_MSG_CN5, 
+        EML_MSG_CN6, 
+        EML_MSG_CN7, 
+        EML_MSG_CN8, 
+        EML_MSG_CN9, 
+        EML_MSG_CN10, 
+        EML_MSG_CN11, 
+        EML_MSG_CN12, 
+        EML_MSG_CN13, 
+        EML_MSG_CN14, 
+        EML_MSG_CN15, 
+        EML_DTL_MSG_CN1, 
+        EML_DTL_MSG_CN2, 
+        EML_DTL_MSG_CN3, 
+        STATUS, 
+        SEND_DATE,
+        APP_SEQ,
+        APP_UUID,
+        APP_UPDATED,
+        ALIAS_NO,
+        TASK_NO,
+        RESEND_YN  
+    )
+    SELECT 
+        #{newWorkDay} AS WORKDAY,
+        #{newSeq} AS SEQ,
+        A.EML_TYP_C, 
+        A.MEM_CNO, 
+        A.CST_NM, 
+        A.ELC_ADD, 
+        A.EML_MSG_CN1, 
+        A.EML_MSG_CN2, 
+        A.EML_MSG_CN3, 
+        A.EML_MSG_CN4, 
+        A.EML_MSG_CN5, 
+        A.EML_MSG_CN6, 
+        A.EML_MSG_CN7, 
+        A.EML_MSG_CN8, 
+        A.EML_MSG_CN9, 
+        A.EML_MSG_CN10, 
+        A.EML_MSG_CN11, 
+        A.EML_MSG_CN12, 
+        A.EML_MSG_CN13, 
+        A.EML_MSG_CN14, 
+        A.EML_MSG_CN15, 
+        A.EML_DTL_MSG_CN1, 
+        A.EML_DTL_MSG_CN2, 
+        A.EML_DTL_MSG_CN3, 
+        A.STATUS, 
+        A.SEND_DATE,
+        0 AS APP_SEQ,
+        '' AS APP_UUID,
+        '' AS APP_UPDATED,
+        #{taskNo} as ALIAS_NO,
+        '' AS TASK_NO,
+        'Y' AS RESEND_YN          
+    FROM EMS_TB_ONERS A
+    WHERE 1=1
+    AND A.WORKDAY=#{workDay}
+    AND A.SEQ=#{seq}
+    </insert>      
+    
+    <insert id="insertCpEmsTbOpList" parameterType="map">
+    INSERT INTO EMS_TB_OP_LIST_REAL (INPUT_DATA, 
+        DATA_GUBUN, 
+        CNO, 
+        MBR_NM, 
+        EMAIL, 
+        WORKDAY, 
+        COP_M_CNO, 
+        BZNO, 
+        ML_DC, 
+        CR_M, 
+        Y_SL_AM, 
+        Y_SL_AM_MSG_CN, 
+        RV_PT, 
+        RV_PT_MSG_CN, 
+        U_PT, 
+        U_PT_MSG_CN, 
+        U_MBCT, 
+        U_MBCT_MSG_CN, 
+        FD_U_MBCT, 
+        FD_U_MBCT_MSG_CN, 
+        BEST_MBRT, 
+        BEST_MBR_AM, 
+        BEST_MBCT, 
+        FREQ_MBR_AM, 
+        FREQ_MBR_T, 
+        MGT_MBR_AM, 
+        MGT_MBR_T, 
+        COTI_U_MBCT, 
+        IFREQ_MBR_T, 
+        ADJ_M, 
+        ADJ_AM, 
+        PT_AM, 
+        PT_FE, 
+        CR_DT, 
+        LEDG_AM, 
+        COP_UNIT_NM, 
+        MC_NM,
+        APP_SEQ,
+        APP_UUID,
+        APP_UPDATED,
+        ALIAS_NO,
+        TASK_NO,
+        RESEND_YN  
+    )
+    SELECT 
+        A.INPUT_DATA, 
+        A.DATA_GUBUN, 
+        A.CNO, 
+        A.MBR_NM, 
+        A.EMAIL, 
+        A.WORKDAY, 
+        A.COP_M_CNO, 
+        A.BZNO, 
+        A.ML_DC, 
+        A.CR_M, 
+        A.Y_SL_AM, 
+        A.Y_SL_AM_MSG_CN, 
+        A.RV_PT, 
+        A.RV_PT_MSG_CN, 
+        A.U_PT, 
+        A.U_PT_MSG_CN, 
+        A.U_MBCT, 
+        A.U_MBCT_MSG_CN, 
+        A.FD_U_MBCT, 
+        A.FD_U_MBCT_MSG_CN, 
+        A.BEST_MBRT, 
+        A.BEST_MBR_AM, 
+        A.BEST_MBCT, 
+        A.FREQ_MBR_AM, 
+        A.FREQ_MBR_T, 
+        A.MGT_MBR_AM, 
+        A.MGT_MBR_T, 
+        A.COTI_U_MBCT, 
+        A.IFREQ_MBR_T, 
+        A.ADJ_M, 
+        A.ADJ_AM, 
+        A.PT_AM, 
+        A.PT_FE, 
+        A.CR_DT, 
+        A.LEDG_AM, 
+        A.COP_UNIT_NM, 
+        A.MC_NM,
+        0 AS APP_SEQ,
+        '' AS APP_UUID,
+        '' AS APP_UPDATED,
+        #{taskNo} as ALIAS_NO,
+        '' AS TASK_NO,
+        'Y' AS RESEND_YN          
+    FROM EMS_TB_OP_LIST A
+    WHERE 1=1
+    AND A.INPUT_DATA=#{inputData}
+    AND A.DATA_GUBUN=#{dataGubun}
+    AND A.CNO=#{cno}
+    </insert>   
+    <insert id="insertCpEmsTbOwAdjIz" parameterType="map">
+    INSERT INTO EMS_TB_OW_ADJ_IZ (WORKDAY, 
+        SEQ, 
+        EML_TYP_C, 
+        MEM_CNO, 
+        CST_NM, 
+        ELC_ADD, 
+        EML_MSG_CN1, 
+        EML_MSG_CN2, 
+        EML_MSG_CN3, 
+        EML_MSG_CN4, 
+        EML_MSG_CN5, 
+        EML_MSG_CN6, 
+        EML_MSG_CN7, 
+        EML_MSG_CN8, 
+        EML_MSG_CN9, 
+        EML_MSG_CN10, 
+        EML_DTL_MSG_CN1, 
+        EML_DTL_MSG_CN2, 
+        EML_DTL_MSG_CN3, 
+        STATUS, 
+        SEND_DATE,
+        APP_SEQ,
+        APP_UUID,
+        APP_UPDATED,
+        ALIAS_NO,
+        TASK_NO,
+        RESEND_YN  
+    )
+    SELECT 
+        #{newWorkDay} AS WORKDAY,
+        #{newSeq} AS SEQ,
+        A.EML_TYP_C, 
+        A.MEM_CNO, 
+        A.CST_NM, 
+        A.ELC_ADD, 
+        A.EML_MSG_CN1, 
+        A.EML_MSG_CN2, 
+        A.EML_MSG_CN3, 
+        A.EML_MSG_CN4, 
+        A.EML_MSG_CN5, 
+        A.EML_MSG_CN6, 
+        A.EML_MSG_CN7, 
+        A.EML_MSG_CN8, 
+        A.EML_MSG_CN9, 
+        A.EML_MSG_CN10, 
+        A.EML_DTL_MSG_CN1, 
+        A.EML_DTL_MSG_CN2, 
+        A.EML_DTL_MSG_CN3, 
+        A.STATUS, 
+        A.SEND_DATE,
+        0 AS APP_SEQ,
+        '' AS APP_UUID,
+        '' AS APP_UPDATED,
+        #{taskNo} as ALIAS_NO,
+        '' AS TASK_NO,
+        'Y' AS RESEND_YN          
+    FROM EMS_TB_OW_ADJ_IZ A
+    WHERE 1=1
+    AND A.WORKDAY=#{workDay}
+    AND A.SEQ=#{seq}
+    </insert>       
+    <insert id="insertCpEmsTbRschPlatDmcyList" parameterType="map">
+    INSERT INTO EMS_TB_RSCH_PLAT_DMCY_LIST (INPUT_DATA, 
+        DATA_GUBUN, 
+        WORKDAY, 
+        SEQ, 
+        CNO, 
+        ONL_ID, 
+        ELC_ADD, 
+        LT_U_DTTI, 
+        DMCY_APY_PLDT, 
+        ML_TP_C, 
+        STATUS, 
+        SEND_DATE,
+        APP_SEQ,
+        APP_UUID,
+        APP_UPDATED,
+        ALIAS_NO,
+        TASK_NO,
+        RESEND_YN  
+    )
+    SELECT 
+        A.INPUT_DATA, 
+        A.DATA_GUBUN, 
+        #{newWorkDay} AS WORKDAY,
+        #{newSeq} AS SEQ,
+        A.CNO, 
+        A.ONL_ID, 
+        A.ELC_ADD, 
+        A.LT_U_DTTI, 
+        A.DMCY_APY_PLDT, 
+        A.ML_TP_C, 
+        A.STATUS, 
+        A.SEND_DATE,
+        0 AS APP_SEQ,
+        '' AS APP_UUID,
+        '' AS APP_UPDATED,
+        #{taskNo} as ALIAS_NO,
+        '' AS TASK_NO,
+        'Y' AS RESEND_YN
+    FROM EMS_TB_RSCH_PLAT_DMCY_LIST A
+    WHERE 1=1
+        AND A.INPUT_DATA=#{inputData}
+        AND A.DATA_GUBUN=#{dataGubun}
+        AND A.WORKDAY = #{workday}
+        AND A.SEQ =  #{seq}
+        AND A.CNO=#{cno}
+    </insert>       
+    
+    <insert id="insertCpEmsTbRschPlatList" parameterType="map">
+    INSERT INTO EMS_TB_RSCH_PLAT_LIST (WORKDAY, 
+        SEQ, 
+        CNO, 
+        ONL_ID, 
+        ELC_ADD, 
+        HLK_URL, 
+        QUS_TIT_NM, 
+        QUS_NO, 
+        QUS_TE_MSG_CN, 
+        QUS_NED_HR_V, 
+        RV_PT_MSG_CN, 
+        QUS_OJP_T, 
+        STATUS, 
+        SEND_DATE, 
+        MSG_ID, 
+        MSG_TRS_TIT_NM, 
+        ML_TP_C, 
+        TXT_DTL_CN_V, 
+        DTL_CN, 
+        APP_SEQ,
+        APP_UUID,
+        APP_UPDATED,
+        ALIAS_NO,
+        TASK_NO,
+        RESEND_YN  
+    )
+    SELECT 
+        #{newWorkDay} AS WORKDAY,
+        #{newSeq} AS SEQ, 
+        A.CNO, 
+        A.ONL_ID, 
+        A.ELC_ADD, 
+        A.HLK_URL, 
+        A.QUS_TIT_NM, 
+        A.QUS_NO, 
+        A.QUS_TE_MSG_CN, 
+        A.QUS_NED_HR_V, 
+        A.RV_PT_MSG_CN, 
+        A.QUS_OJP_T, 
+        A.STATUS, 
+        A.SEND_DATE, 
+        A.MSG_ID, 
+        A.MSG_TRS_TIT_NM, 
+        A.ML_TP_C, 
+        A.TXT_DTL_CN_V, 
+        A.DTL_CN, 
+        0 AS APP_SEQ,
+        '' AS APP_UUID,
+        '' AS APP_UPDATED,
+        #{taskNo} as ALIAS_NO,
+        '' AS TASK_NO,
+        'Y' AS RESEND_YN
+    FROM EMS_TB_RSCH_PLAT_LIST A
+    WHERE 1=1
+        AND A.WORKDAY = #{workday}
+        AND A.SEQ =  #{seq}
+        AND A.CNO=#{cno}
+    </insert>    
+    
+    <insert id="insertCpRealSegmentData" parameterType="map">
+    INSERT INTO REAL_SEGMENT_DATA (BIZKEY, 
+        ID, 
+        NAME, 
+        EMAIL, 
+        ENCKEY, 
+        MAP1, 
+        MAP2, 
+        MAP3, 
+        MAP4, 
+        MAP5, 
+        MAP6, 
+        MAP7, 
+        MAP8, 
+        MAP9, 
+        MAP10, 
+        MAP11, 
+        MAP12, 
+        MAP13, 
+        MAP14, 
+        MAP15, 
+        MAP16, 
+        MAP17, 
+        MAP18, 
+        MAP19, 
+        MAP20, 
+        MAP21, 
+        MAP22, 
+        MAP23, 
+        MAP24, 
+        MAP25, 
+        MAP26, 
+        MAP27, 
+        MAP28, 
+        MAP29, 
+        MAP30, 
+        APP_SEQ, 
+        APP_UUID, 
+        APP_UPDATED, 
+        ALIAS_NO, 
+        TASK_NO, 
+        PARAM0, 
+        PARAM1, 
+        PARAM2, 
+        PARAM3, 
+        PARAM4, 
+        ATTACHFILE01, 
+        ATTACHFILE02, 
+        ATTACHFILE03, 
+        ATTACHFILE04, 
+        ATTACHFILE05, 
+        RESEND_YN 
+    )
+    SELECT 
+        #{newKey}, 
+        A.ID, 
+        A.NAME, 
+        A.EMAIL, 
+        A.ENCKEY, 
+        A.MAP1, 
+        A.MAP2, 
+        A.MAP3, 
+        A.MAP4, 
+        A.MAP5, 
+        A.MAP6, 
+        A.MAP7, 
+        A.MAP8, 
+        A.MAP9, 
+        A.MAP10, 
+        A.MAP11, 
+        A.MAP12, 
+        A.MAP13, 
+        A.MAP14, 
+        A.MAP15, 
+        A.MAP16, 
+        A.MAP17, 
+        A.MAP18, 
+        A.MAP19, 
+        A.MAP20, 
+        A.MAP21, 
+        A.MAP22, 
+        A.MAP23, 
+        A.MAP24, 
+        A.MAP25, 
+        A.MAP26, 
+        A.MAP27, 
+        A.MAP28, 
+        A.MAP29, 
+        A.MAP30, 
+        0 as APP_SEQ, 
+        '' as APP_UUID, 
+        '' as APP_UPDATED, 
+        #{taskNo} as ALIAS_NO, 
+        '' as TASK_NO, 
+        A.PARAM0, 
+        A.PARAM1, 
+        A.PARAM2, 
+        A.PARAM3, 
+        A.PARAM4, 
+        A.ATTACHFILE01, 
+        A.ATTACHFILE02, 
+        A.ATTACHFILE03, 
+        A.ATTACHFILE04, 
+        A.ATTACHFILE05, 
+        'Y' as RESEND_YN
+    FROM REAL_SEGMENT_DATA A
+    WHERE 1=1
+        AND A.BIZKEY = #{bizkey}
+    </insert>       
+    
+    <insert id="insertCpNeoSegmentData" parameterType="map">
+    INSERT INTO REAL_SEGMENT_DATA (BIZKEY, 
+        ID, 
+        NAME, 
+        EMAIL, 
+        ENCKEY, 
+        MAP1, 
+        MAP2, 
+        MAP3, 
+        MAP4, 
+        MAP5, 
+        MAP6, 
+        MAP7, 
+        MAP8, 
+        MAP9, 
+        MAP10, 
+        MAP11, 
+        MAP12, 
+        MAP13, 
+        MAP14, 
+        MAP15, 
+        MAP16, 
+        MAP17, 
+        MAP18, 
+        MAP19, 
+        MAP20, 
+        MAP21, 
+        MAP22, 
+        MAP23, 
+        MAP24, 
+        MAP25, 
+        MAP26, 
+        MAP27, 
+        MAP28, 
+        MAP29, 
+        MAP30, 
+        APP_SEQ, 
+        APP_UUID, 
+        APP_UPDATED, 
+        ALIAS_NO, 
+        TASK_NO, 
+        PARAM0, 
+        PARAM1, 
+        PARAM2, 
+        PARAM3, 
+        PARAM4, 
+        ATTACHFILE01, 
+        ATTACHFILE02, 
+        ATTACHFILE03, 
+        ATTACHFILE04, 
+        ATTACHFILE05, 
+        RESEND_YN 
+    )
+    SELECT 
+        #{newKey},
+        ID,
+        NAME,
+        EMAIL,
+        ENCKEY,
+        MAP1 ,
+        MAP2 ,
+        MAP3 ,
+        MAP4 ,
+        MAP5 ,
+        MAP6 ,
+        MAP7 ,
+        MAP8 ,
+        MAP9 ,
+        MAP10,
+        MAP11,
+        MAP12,
+        MAP13,
+        MAP14,
+        MAP15,
+        MAP16,
+        MAP17,
+        MAP18,
+        MAP19,
+        MAP20,
+        MAP21,
+        MAP22,
+        MAP23,
+        MAP24,
+        MAP25,
+        MAP26,
+        MAP27,
+        MAP28,
+        MAP29,
+        MAP30,
+        0 as APP_SEQ,
+        '' as APP_UUID,
+        '' as APP_UPDATED,
+        #{taskNo} as ALIAS_NO,
+        '' as TASK_NO,
+        '' as PARAM0,
+        '' as PARAM1,
+        '' as PARAM2,
+        '' as PARAM3,
+        '' as PARAM4,
+        ATTACHFILE01,
+        ATTACHFILE02,
+        ATTACHFILE03,
+        ATTACHFILE04,
+        ATTACHFILE05,
+        'Y' as RESEND_YN
+    FROM NEO_SEGMENT_DATA A
+    WHERE 1=1
+        AND A.BIZKEY = #{bizkey}
+    </insert>      
+    
+    
+    <insert id="insertCpEmsTbOwAdjUnitAdjIz" parameterType="map">
+    INSERT INTO EMS_TB_OW_ADJ_UNIT_ADJ_IZ (WORKDAY, 
+        ADJ_UNIT_C, 
+        S_CRI_DT, 
+        E_CRI_DT, 
+        COP_UNIT_KNM, 
+        ADJ_UNIT_NM, 
+        ADJ_PRD_CD_NM, 
+        SL_AM, 
+        PT_OJ_AM, 
+        TOT_RVP, 
+        TOT_EVN_PT, 
+        TOT_USP, 
+        GFT_RV_PT, 
+        GFT_U_PT, 
+        CTR_PT, 
+        TF_PT, 
+        MVI_PT, 
+        EXCT_PT, 
+        SO_PT, 
+        TOT_RSP, 
+        RV_FE, 
+        U_FE, 
+        CTR_FE, 
+        TF_FE, 
+        MVI_FE, 
+        FE_VAT, 
+        FST_CRT_USID, 
+        FST_CRT_DTTI, 
+        LT_CH_USID, 
+        LT_CH_DTTI,
+        APP_SEQ,
+        APP_UUID,
+        APP_UPDATED,
+        ALIAS_NO,
+        TASK_NO,
+        RESEND_YN  
+    )
+    SELECT 
+        A.WORKDAY,
+        (SELECT CONCAT(SUBSTR(A.ADJ_UNIT_C, 1,1), LPAD(MAX(CAST(SUBSTR(B.ADJ_UNIT_C, 2,5) AS UNSIGNED)) + 1, 4, '0')) FROM EMS_TB_OW_ADJ_UNIT_ADJ_IZ B
+        WHERE 1=1
+        AND B.WORKDAY = A.WORKDAY
+        AND B.S_CRI_DT = A.S_CRI_DT
+        AND B.E_CRI_DT = A.E_CRI_DT
+        )  AS ADJ_UNIT_C,
+        A.S_CRI_DT,
+        A.E_CRI_DT,
+        A.COP_UNIT_KNM, 
+        A.ADJ_UNIT_NM, 
+        A.ADJ_PRD_CD_NM, 
+        A.SL_AM, 
+        A.PT_OJ_AM, 
+        A.TOT_RVP, 
+        A.TOT_EVN_PT, 
+        A.TOT_USP, 
+        A.GFT_RV_PT, 
+        A.GFT_U_PT, 
+        A.CTR_PT, 
+        A.TF_PT, 
+        A.MVI_PT, 
+        A.EXCT_PT, 
+        A.SO_PT, 
+        A.TOT_RSP, 
+        A.RV_FE, 
+        A.U_FE, 
+        A.CTR_FE, 
+        A.TF_FE, 
+        A.MVI_FE, 
+        A.FE_VAT, 
+        A.FST_CRT_USID, 
+        A.FST_CRT_DTTI, 
+        A.LT_CH_USID, 
+        A.LT_CH_DTTI, 
+        0 AS APP_SEQ,
+        '' AS APP_UUID,
+        '' AS APP_UPDATED,
+        #{taskNo} as ALIAS_NO,
+        '' AS TASK_NO,
+        'Y' AS RESEND_YN
+    FROM EMS_TB_OW_ADJ_UNIT_ADJ_IZ A
+    WHERE 1=1
+        AND A.WORKDAY       = #{workday}
+        AND A.ADJ_UNIT_C    =  #{adjUnitC}
+        AND A.S_CRI_DT      =#{sCriDt}
+        AND A.E_CRI_DT      =#{eCriDt}
+    </insert>      
+
+    <insert id="insertCpEmsTbOwCopMcAdjIz" parameterType="map">
+    INSERT INTO EMS_TB_OW_COP_MC_ADJ_IZ (WORKDAY, 
+        COP_UNIT_C, 
+        ADJ_UNIT_C, 
+        COP_MCNO, 
+        S_CRI_DT, 
+        E_CRI_DT, 
+        COP_MC_NM, 
+        SL_AM, 
+        PT_OJ_AM, 
+        TOT_RVP, 
+        TOT_EVN_PT, 
+        TOT_USP, 
+        GFT_RV_PT, 
+        GFT_U_PT, 
+        CTR_PT, 
+        TF_PT, 
+        MVI_PT, 
+        EXCT_PT, 
+        SO_PT, 
+        TOT_RSP, 
+        RV_FE, 
+        U_FE, 
+        CTR_FE, 
+        TF_FE, 
+        MVI_FE, 
+        FST_CRT_USID, 
+        FST_CRT_DTTI, 
+        LT_CH_USID, 
+        LT_CH_DTTI, 
+        APP_SEQ,
+        APP_UUID,
+        APP_UPDATED,
+        ALIAS_NO,
+        TASK_NO,
+        RESEND_YN  
+    )
+    SELECT 
+        A.WORKDAY, 
+        A.COP_UNIT_C, 
+        (SELECT CONCAT(SUBSTR(A.ADJ_UNIT_C, 1,1), LPAD(MAX(CAST(SUBSTR(B.ADJ_UNIT_C, 2,5) AS UNSIGNED)) + 1, 4, '0')) FROM EMS_TB_OW_COP_MC_ADJ_IZ B
+        WHERE 1=1
+        AND B.WORKDAY = A.WORKDAY
+        AND B.S_CRI_DT = A.S_CRI_DT
+        AND B.E_CRI_DT = A.E_CRI_DT
+        )  AS ADJ_UNIT_C, 
+         A.COP_MCNO, 
+        A.S_CRI_DT, 
+        A.E_CRI_DT, 
+        A.COP_MC_NM, 
+        A.SL_AM, 
+        A.PT_OJ_AM, 
+        A.TOT_RVP, 
+        A.TOT_EVN_PT, 
+        A.TOT_USP, 
+        A.GFT_RV_PT, 
+        A.GFT_U_PT, 
+        A.CTR_PT, 
+        A.TF_PT, 
+        A.MVI_PT, 
+        A.EXCT_PT, 
+        A.SO_PT, 
+        A.TOT_RSP, 
+        A.RV_FE, 
+        A.U_FE, 
+        A.CTR_FE, 
+        A.TF_FE, 
+        A.MVI_FE, 
+        A.FST_CRT_USID, 
+        A.FST_CRT_DTTI, 
+        A.LT_CH_USID, 
+        A.LT_CH_DTTI, 
+        0 AS APP_SEQ,
+        '' AS APP_UUID,
+        '' AS APP_UPDATED,
+        #{taskNo} as ALIAS_NO,
+        '' AS TASK_NO,
+        'Y' AS RESEND_YN
+    FROM EMS_TB_OW_COP_MC_ADJ_IZ A
+    WHERE 1=1
+        AND A.WORKDAY       = #{workday}
+        AND A.COP_UNIT_C    = #{copUnitC}
+        AND A.ADJ_UNIT_C    = #{adjUnitC}
+        AND A.COP_MCNO      = #{copMcno}
+        AND A.S_CRI_DT      = #{sCriDt}
+        AND A.E_CRI_DT      = #{eCriDt}
+    </insert>   
+    <insert id="insertCpEmsTbOwVancoAdjIz" parameterType="map">
+    INSERT INTO EMS_TB_OW_VANCO_ADJ_IZ (WORKDAY, 
+        APR_YM, 
+        VANCO_C, 
+        ADJ_UNIT_NM, 
+        ADJ_PRD_CD_NM, 
+        VANCO_RV_CT, 
+        VANCO_RV_AM, 
+        RV_CAN_CT, 
+        RV_CAN_AM, 
+        VANCO_U_CT, 
+        VANCO_U_PT, 
+        U_CAN_CT, 
+        U_CAN_AM, 
+        TOT_CT, 
+        TOT_AM, 
+        TOT_ADJ_AM, 
+        FST_CRT_USID, 
+        FST_CRT_DTTI, 
+        LT_CH_USID, 
+        LT_CH_DTTI, 
+        APP_SEQ,
+        APP_UUID,
+        APP_UPDATED,
+        ALIAS_NO,
+        TASK_NO,
+        RESEND_YN  
+    )
+    SELECT 
+        A.WORKDAY, 
+        A.APR_YM, 
+        (SELECT CONCAT(SUBSTR(A.VANCO_C, 1,1), LPAD(MAX(CAST(SUBSTR(B.VANCO_C, 2,4) AS UNSIGNED)) + 1, 3, '0')) FROM EMS_TB_OW_VANCO_ADJ_IZ B
+        WHERE 1=1
+        AND B.WORKDAY = A.WORKDAY
+        AND B.APR_YM = A.APR_YM
+        )  AS VANCO_C,      
+        A.ADJ_UNIT_NM, 
+        A.ADJ_PRD_CD_NM, 
+        A.VANCO_RV_CT, 
+        A.VANCO_RV_AM, 
+        A.RV_CAN_CT, 
+        A.RV_CAN_AM, 
+        A.VANCO_U_CT, 
+        A.VANCO_U_PT, 
+        A.U_CAN_CT, 
+        A.U_CAN_AM, 
+        A.TOT_CT, 
+        A.TOT_AM, 
+        A.TOT_ADJ_AM, 
+        A.FST_CRT_USID, 
+        A.FST_CRT_DTTI, 
+        A.LT_CH_USID, 
+        A.LT_CH_DTTI,
+        0 AS APP_SEQ,
+        '' AS APP_UUID,
+        '' AS APP_UPDATED,
+        #{taskNo} as ALIAS_NO,
+        '' AS TASK_NO,
+        'Y' AS RESEND_YN
+    FROM EMS_TB_OW_VANCO_ADJ_IZ A
+    WHERE 1=1
+        AND A.WORKDAY       = #{workday}
+        AND A.APR_YM        = #{aprYm}
+        AND A.VANCO_C       = #{vancoC}
+    </insert>   
+
+
+    
+           
+    <select id="selectOggData" resultMap="oggData">
+    SELECT  DISTINCT
+        A.BIZKEY,
+        A.MEMBER_ID,
+        A.SEND_TIME,
+        A.DELIVER_TIME,
+        A.CLICK_TIME,
+        A.OPEN_TIME,
+        A.ERROR_CODE
+    FROM 
+    ((
+        SELECT 
+            B.BIZKEY ,
+            B.CUST_ID AS MEMBER_ID,
+            DATE_FORMAT(B.SEND_DATE, '%Y%m%d%H%i%s') AS SEND_TIME,
+            DATE_FORMAT(B.DELIVER_TIME, '%Y%m%d%H%i%s') AS DELIVER_TIME ,
+            DATE_FORMAT(B.CLICK_TIME, '%Y%m%d%H%i%s') AS CLICK_TIME,
+            DATE_FORMAT(B.OPEN_TIME, '%Y%m%d%H%i%s') AS OPEN_TIME,
+            B.SEND_RCODE AS ERROR_CODE
+        FROM REAL_SENDLOG B
+        WHERE 1=1
+        AND UPPER(SUBSTR(B.BIZKEY, 1,3))  = 'CMS'
+        AND B.SEND_DATE BETWEEN (DATE_SUB(NOW(), INTERVAL 1 HOUR)) AND NOW()
+        AND B.PART_YM &gt;= CONCAT(DATE_FORMAT(DATE_SUB(NOW(), INTERVAL 7 DAY), '%Y%m'), '01')
+        AND B.PART_YM &lt;= CONCAT(DATE_FORMAT(NOW(), '%Y%m'), '01')
+     ) UNION ALL (
+         SELECT 
+            B.BIZKEY ,
+            B.CUST_ID AS MEMBER_ID,
+            DATE_FORMAT(B.SEND_DATE, '%Y%m%d%H%i%s') AS SEND_TIME,
+            DATE_FORMAT(B.DELIVER_TIME, '%Y%m%d%H%i%s') AS DELIVER_TIME ,
+            DATE_FORMAT(B.CLICK_TIME, '%Y%m%d%H%i%s') AS CLICK_TIME,
+            DATE_FORMAT(B.OPEN_TIME, '%Y%m%d%H%i%s') AS OPEN_TIME,
+            B.SEND_RCODE AS ERROR_CODE
+        FROM REAL_SENDLOG B
+        WHERE 1=1
+        AND UPPER(SUBSTR(B.BIZKEY, 1,3))  = 'CMS'
+        AND 
+        (B.OPEN_TIME BETWEEN (DATE_SUB(NOW(), INTERVAL 1 HOUR)) AND NOW()
+         OR 
+         B.DELIVER_TIME BETWEEN (DATE_SUB(NOW(), INTERVAL 1 HOUR)) AND NOW()
+         OR
+         B.click_time BETWEEN (DATE_SUB(NOW(), INTERVAL 1 HOUR)) AND NOW()
+          )
+        AND B.PART_YM &gt;= CONCAT(DATE_FORMAT(DATE_SUB(NOW(), INTERVAL 31 DAY), '%Y%m'), '01')
+        AND B.PART_YM &lt;= CONCAT(DATE_FORMAT(NOW(), '%Y%m'), '01')
+     ) ) A    
+    </select>    
+    <select id="checkPatition" parameterType="map" resultType="integer">
+        SELECT count(1)
+        FROM INFORMATION_SCHEMA.PARTITIONS
+        WHERE 1=1
+        AND TABLE_SCHEMA = 'EMSUSR'
+        AND table_name = #{tbl}
+        AND PARTITION_NAME = #{ptn}
+    </select> 
+
+    <delete id="truncateTble" parameterType="map">
+        ALTER TABLE ${tbl} TRUNCATE PARTITION ${ptn}
+    </delete> 
+
+    <delete id="dlt_NEO_RESPLOG" parameterType="map">
+        DELETE FROM NEO_RESPLOG WHERE 1=1 AND substr(open_dt,1,8) = #{date}
+    </delete> 
+    
+    <delete id="dlt_NEO_LINKLOG" parameterType="map">
+        DELETE FROM NEO_LINKLOG WHERE 1=1 AND DATE_FORMAT(click_dt, '%Y%m%d') = #{date}
+    </delete> 
+
+    <delete id="dlt_NEO_LINK" parameterType="map">
+        DELETE FROM NEO_LINK WHERE 1=1 AND substr(REG_DT, 1, 8) = #{date}
+    </delete> 
+    
+    <delete id="dlt_NEO_LINK_HIST" parameterType="map">
+        DELETE FROM NEO_LINK_HIST WHERE 1=1 AND substr(REG_DT, 1, 8) = #{date}
+    </delete> 
+    
+    <delete id="dlt_NEO_ACTION_LOG" parameterType="map">
+        DELETE FROM NEO_ACTION_LOG WHERE 1=1 AND substr(LOG_DT, 1, 8) = #{date}
+    </delete> 
+    
+    <delete id="dlt_NEO_AR_DOMAINLOG" parameterType="map">
+        DELETE FROM NEO_AR_DOMAINLOG WHERE 1=1 AND SEND_DAY = #{date}
+    </delete> 
+    
+    <delete id="dlt_NEO_AR_LINKLOG" parameterType="map">
+        DELETE FROM NEO_AR_LINKLOG WHERE 1=1 AND substr(CLICK_DT, 1, 8) = #{date}
+    </delete> 
+    
+    <delete id="dlt_NEO_AR_RESPLOG" parameterType="map">
+        DELETE FROM NEO_AR_RESPLOG WHERE 1=1 AND substr(OPEN_DT, 1, 8) = #{date}
+    </delete> 
+    
+    <delete id="dlt_NEO_ATTACH_FILE" parameterType="map">
+        DELETE FROM NEO_ATTACH_FILE WHERE 1=1 AND substr(REG_DT, 1, 8) = #{date}
+    </delete> 
+    
+    <delete id="dlt_NEO_SEGMENT_FILE" parameterType="map">
+        DELETE FROM NEO_SEGMENT_FILE WHERE 1=1 AND substr(REG_DT, 1, 8) = #{date}
+    </delete> 
+    
+    <delete id="dlt_NEO_USER_HIS" parameterType="map">
+        DELETE FROM NEO_USER_HIS WHERE 1=1 AND substr(REG_DT, 1, 8) = #{date}
+    </delete> 
+    
+    <delete id="dlt_REAL_RESPLOG" parameterType="map">
+        DELETE FROM REAL_RESPLOG WHERE 1=1 AND substr(OPEN_DT, 1, 8) = #{date}
+    </delete> 
+    
+    <delete id="dlt_EMS_TB_BIG_DATA" parameterType="map">
+        DELETE FROM EMS_TB_BIG_DATA WHERE 1=1 AND DATE_FORMAT(REG_DT, '%Y%m%d') = #{date}
+    </delete> 
+    
+    <delete id="dlt_EMS_TB_DEEPLINK" parameterType="map">
+        DELETE FROM EMS_TB_DEEPLINK WHERE 1=1 AND DATE_FORMAT(REG_DT, '%Y%m%d') = #{date}
+    </delete> 
+    
+    <delete id="dlt_EMS_TB_FDS" parameterType="map">
+        DELETE FROM EMS_TB_FDS WHERE 1=1 AND DATE_FORMAT(REG_DT, '%Y%m%d') = #{date}
+    </delete> 
+    
+    <delete id="dlt_EMS_TB_HM_PW" parameterType="map">
+        DELETE FROM EMS_TB_HM_PW WHERE 1=1 AND DATE_FORMAT(REG_DT, '%Y%m%d') = #{date}
+    </delete> 
+
+    <delete id="dlt_EMS_TB_LMIS_CNFM_LIST" parameterType="map">
+        DELETE FROM EMS_TB_LMIS_CNFM_LIST WHERE 1=1 AND DATE_FORMAT(REG_DT, '%Y%m%d') = #{date}
+    </delete> 
+    
+    <delete id="dlt_EMS_TB_LMMS" parameterType="map">
+        DELETE FROM EMS_TB_LMMS WHERE 1=1 AND DATE_FORMAT(REG_DT, '%Y%m%d') = #{date}
+    </delete> 
+
+    <delete id="dlt_EMS_TB_LPOINT" parameterType="map">
+        DELETE FROM EMS_TB_LPOINT WHERE 1=1 AND DATE_FORMAT(REG_DT, '%Y%m%d') = #{date}
+    </delete> 
+    
+    <delete id="dlt_EMS_TB_ONERS" parameterType="map">
+        DELETE FROM EMS_TB_ONERS WHERE 1=1 AND DATE_FORMAT(REG_DT, '%Y%m%d') = #{date}
+    </delete> 
+
+    <delete id="dlt_EMS_TB_OP_LIST" parameterType="map">
+        DELETE FROM EMS_TB_OP_LIST WHERE 1=1 AND DATE_FORMAT(REG_DT, '%Y%m%d') = #{date}
+    </delete> 
+    
+    <delete id="dlt_EMS_TB_OP_LIST_REAL" parameterType="map">
+        DELETE FROM EMS_TB_OP_LIST_REAL WHERE 1=1 AND DATE_FORMAT(REG_DT, '%Y%m%d') = #{date}
+    </delete> 
+
+    <delete id="dlt_EMS_TB_OW_ADJ_IZ" parameterType="map">
+        DELETE FROM EMS_TB_OW_ADJ_IZ WHERE 1=1 AND DATE_FORMAT(REG_DT, '%Y%m%d') = #{date}
+    </delete> 
+    
+    <delete id="dlt_EMS_TB_OW_ADJ_UNIT_ADJ_IZ" parameterType="map">
+        DELETE FROM EMS_TB_OW_ADJ_UNIT_ADJ_IZ WHERE 1=1 AND DATE_FORMAT(REG_DT, '%Y%m%d') = #{date}
+    </delete> 
+
+    <delete id="dlt_EMS_TB_OW_COP_MC_ADJ_IZ" parameterType="map">
+        DELETE FROM EMS_TB_OW_COP_MC_ADJ_IZ WHERE 1=1 AND DATE_FORMAT(REG_DT, '%Y%m%d') = #{date}
+    </delete>                 
+
+    <delete id="dlt_EMS_TB_OW_VANCO_ADJ_IZ" parameterType="map">
+        DELETE FROM EMS_TB_OW_VANCO_ADJ_IZ WHERE 1=1 AND DATE_FORMAT(REG_DT, '%Y%m%d') = #{date}
+    </delete>  
+
+    <delete id="dlt_EMS_TB_RSCH_PLAT_DMCY_LIST" parameterType="map">
+        DELETE FROM EMS_TB_RSCH_PLAT_DMCY_LIST WHERE 1=1 AND DATE_FORMAT(REG_DT, '%Y%m%d') = #{date}
+    </delete>                 
+
+    <delete id="dlt_EMS_TB_RSCH_PLAT_LIST" parameterType="map">
+        DELETE FROM EMS_TB_RSCH_PLAT_LIST WHERE 1=1 AND DATE_FORMAT(REG_DT, '%Y%m%d') = #{date}
+    </delete>  
+    
+    <delete id="dlt_EDM_NEW_LIST" parameterType="map">
+        DELETE FROM EDM_NEW_LIST WHERE 1=1 AND DATE_FORMAT(REG_DT, '%Y%m%d') = #{date}
+    </delete>                 
+
+    <delete id="dlt_EDM_NEW_LIST_REAL" parameterType="map">
+        DELETE FROM EDM_NEW_LIST_REAL WHERE 1=1 AND DATE_FORMAT(REG_DT, '%Y%m%d') = #{date}
+    </delete>  
+
+    <select id="selectDailyReport" resultMap="dailyReport">
+           SELECT     
+              A.SEND_DAY                                              AS MAP0
+            , B.MAIL_TITLE                                            AS MAP1
+            , COUNT(*)                                                AS MAP2
+            , SUM(CASE WHEN A.SEND_RCODE =  '000' THEN 1 ELSE 0 END)  AS MAP3
+            , SUM(CASE WHEN A.SEND_RCODE != '000' THEN 1 ELSE 0 END)  AS MAP4
+            , C.USER_ID
+            , C.USER_NM AS USER_NM
+            , C.USER_EM AS USER_EM
+   FROM       NEO_AR_SENDLOG  A
+            , NEO_TASK        B
+            , NEO_USER        C
+   WHERE A.TASK_NO = B.TASK_NO
+   AND    B.PLAN_USER_ID = C.USER_ID
+   AND    A.SEND_DAY = DATE_FORMAT(DATE_SUB(NOW(), INTERVAL 1 DAY), '%Y%m%d')
+   GROUP BY A.SEND_DAY , B.MAIL_TITLE, C.USER_ID ,C.USER_NM, C.USER_EM
+   ORDER BY A.SEND_DAY , B.MAIL_TITLE
+    </select>  
+    
+    <update id="updateUnscribe" parameterType="ReceiveYn">
+    UPDATE WD_UNSUBSCRIBE SET 
+    SUBSCRIBE_YN = #{receiveYn},
+    UPDATED = NOW()
+    WHERE 1=1
+    AND CUST_ID = #{cno}
+    </update>        
+
+    <insert id="insertUnscribe" parameterType="ReceiveYn">
+    INSERT INTO WD_UNSUBSCRIBE (CUST_ID,SUBSCRIBE_YN,UPDATED) VALUES (#{cno},#{receiveYn},NOW())
+    </insert>
+    
+    <select id="checkEDM_NEW_LIST" resultType="integer">
+    SELECT count(1) 
+    FROM
+    (
+        SELECT CONCAT('EDM_NEW_LIST|', CONCAT(A.INPUT_DATA, '|'), CONCAT(A.CNO, '|'), A.WORKDAY) AS KEY , A.REG_DT
+        FROM EDM_NEW_LIST A
+        WHERE 1=1
+        AND A.REG_DT BETWEEN  (DATE_SUB(NOW(), INTERVAL 60 MINUTE)) AND (DATE_SUB(NOW(), INTERVAL 30 MINUTE))
+        AND A.WORKDAY &gt;= DATE_FORMAT(DATE_SUB(NOW(), INTERVAL 60 MINUTE), '%Y%m%d')
+        AND A.WORKDAY &lt;= DATE_FORMAT(DATE_SUB(NOW(), INTERVAL 30 MINUTE), '%Y%m%d')
+        ORDER BY A.REG_DT ASC LIMIT 1
+    ) sub
+    </select> 
+    <select id="check2EDM_NEW_LIST" resultType="integer">
+    SELECT 
+        SUM(BCNT)  AS cnt
+    FROM
+    (
+        (
+            SELECT count(1) AS BCNT FROM neo_sendlog C 
+            WHERE 1=1
+            AND C.BIZKEY =
+                (SELECT KEY 
+                FROM
+                (
+                SELECT CONCAT('EDM_NEW_LIST|', CONCAT(A.INPUT_DATA, '|'), CONCAT(A.CNO, '|'), A.WORKDAY) AS KEY , A.REG_DT
+                FROM EDM_NEW_LIST A
+                WHERE 1=1
+                AND A.REG_DT BETWEEN  (DATE_SUB(NOW(), INTERVAL 60 MINUTE)) AND (DATE_SUB(NOW(), INTERVAL 30 MINUTE))
+                AND A.WORKDAY &gt;= DATE_FORMAT(DATE_SUB(NOW(), INTERVAL 60 MINUTE), '%Y%m%d')
+                AND A.WORKDAY &lt;= DATE_FORMAT(DATE_SUB(NOW(), INTERVAL 30 MINUTE), '%Y%m%d')
+                ORDER BY A.REG_DT ASC LIMIT 1
+                ) sub
+                )
+        )
+        UNION ALL
+        (
+            SELECT count(1) AS BCNT FROM real_sendlog C 
+            WHERE 1=1
+            AND C.BIZKEY =
+                (SELECT KEY 
+                FROM
+                (
+                SELECT CONCAT('EDM_NEW_LIST|', CONCAT(A.INPUT_DATA, '|'), CONCAT(A.CNO, '|'), A.WORKDAY) AS KEY , A.REG_DT
+                FROM EDM_NEW_LIST A
+                WHERE 1=1
+                AND A.REG_DT BETWEEN  (DATE_SUB(NOW(), INTERVAL 60 MINUTE)) AND (DATE_SUB(NOW(), INTERVAL 30 MINUTE))
+                AND A.WORKDAY &gt;= DATE_FORMAT(DATE_SUB(NOW(), INTERVAL 60 MINUTE), '%Y%m%d')
+                AND A.WORKDAY &lt;= DATE_FORMAT(DATE_SUB(NOW(), INTERVAL 30 MINUTE), '%Y%m%d')
+                ORDER BY A.REG_DT ASC LIMIT 1
+                ) sub
+                )
+        )
+    )
+    </select>   
+    
+    <select id="checkEMS_TB_AUTO_LOD_LIST" resultType="integer">
+    SELECT count(1) 
+    FROM
+    (
+        SELECT CONCAT('EMS_TB_AUTO_LOD_LIST|', CONCAT(A.WORKDAY, '|'), CONCAT(A.SEQ, '|'), CONCAT(A.MAIL_TYPE, '|'), A.MEM_CNO) AS KEY , A.REG_DT
+        FROM EMS_TB_AUTO_LOD_LIST A
+        WHERE 1=1
+        AND A.REG_DT BETWEEN  (DATE_SUB(NOW(), INTERVAL 60 MINUTE)) AND (DATE_SUB(NOW(), INTERVAL 30 MINUTE))
+        AND A.WORKDAY &gt;= DATE_FORMAT(DATE_SUB(NOW(), INTERVAL 60 MINUTE), '%Y%m%d')
+        AND A.WORKDAY &lt;= DATE_FORMAT(DATE_SUB(NOW(), INTERVAL 30 MINUTE), '%Y%m%d')
+        ORDER BY A.REG_DT ASC LIMIT 1
+    ) sub
+    </select>            
+    <select id="check2EMS_TB_AUTO_LOD_LIST" resultType="integer">
+        SELECT 
+        SUM(BCNT)  AS cnt
+    FROM
+    (
+        (
+            SELECT count(1) AS BCNT FROM neo_sendlog C 
+            WHERE 1=1
+            AND C.BIZKEY =
+                (SELECT KEY 
+                FROM
+                (
+                SELECT CONCAT('EMS_TB_AUTO_LOD_LIST|', CONCAT(A.WORKDAY, '|'), CONCAT(A.SEQ, '|'), CONCAT(A.MAIL_TYPE, '|'), A.MEM_CNO) AS KEY , A.REG_DT
+                FROM EMS_TB_AUTO_LOD_LIST A
+                WHERE 1=1
+                AND A.REG_DT BETWEEN  (DATE_SUB(NOW(), INTERVAL 60 MINUTE)) AND (DATE_SUB(NOW(), INTERVAL 30 MINUTE))
+                AND A.WORKDAY &gt;= DATE_FORMAT(DATE_SUB(NOW(), INTERVAL 60 MINUTE), '%Y%m%d')
+                AND A.WORKDAY &lt;= DATE_FORMAT(DATE_SUB(NOW(), INTERVAL 30 MINUTE), '%Y%m%d')
+                ORDER BY A.REG_DT ASC LIMIT 1
+                ) sub
+                )
+        )
+        UNION ALL
+        (
+            SELECT count(1) AS BCNT FROM real_sendlog C 
+            WHERE 1=1
+            AND C.BIZKEY =
+                (SELECT KEY 
+                FROM
+                (
+                SELECT CONCAT('EMS_TB_AUTO_LOD_LIST|', CONCAT(A.WORKDAY, '|'), CONCAT(A.SEQ, '|'), CONCAT(A.MAIL_TYPE, '|'), A.MEM_CNO) AS KEY , A.REG_DT
+                FROM EMS_TB_AUTO_LOD_LIST A
+                WHERE 1=1
+                AND A.REG_DT BETWEEN  (DATE_SUB(NOW(), INTERVAL 60 MINUTE)) AND (DATE_SUB(NOW(), INTERVAL 30 MINUTE))
+                AND A.WORKDAY &gt;= DATE_FORMAT(DATE_SUB(NOW(), INTERVAL 60 MINUTE), '%Y%m%d')
+                AND A.WORKDAY &lt;= DATE_FORMAT(DATE_SUB(NOW(), INTERVAL 30 MINUTE), '%Y%m%d')
+                ORDER BY A.REG_DT ASC LIMIT 1
+                ) sub
+                )
+        )
+    )
+    </select>
+
+    <select id="checkEMS_TB_BIG_DATA" resultType="integer">
+    SELECT count(1) 
+    FROM
+    (
+        SELECT CONCAT('EMS_TB_BIG_DATA|', CONCAT(A.WORKDAY, '|'), A.SEQ)  AS KEY , A.REG_DT
+        FROM EMS_TB_BIG_DATA A
+        WHERE 1=1
+        AND A.REG_DT BETWEEN  (DATE_SUB(NOW(), INTERVAL 60 MINUTE)) AND (DATE_SUB(NOW(), INTERVAL 30 MINUTE))
+        ORDER BY A.REG_DT ASC LIMIT 1
+    ) sub
+    </select>            
+    <select id="check2EMS_TB_BIG_DATA" resultType="integer">
+    SELECT 
+        SUM(BCNT)  AS cnt
+    FROM
+    (
+        (
+            SELECT count(1) AS BCNT FROM neo_sendlog C 
+            WHERE 1=1
+            AND C.BIZKEY =
+                (SELECT KEY 
+                FROM
+                (
+                SELECT CONCAT('EMS_TB_BIG_DATA|', CONCAT(A.WORKDAY, '|'), A.SEQ)  AS KEY , A.REG_DT
+                FROM EMS_TB_BIG_DATA A
+                WHERE 1=1
+                AND A.REG_DT BETWEEN  (DATE_SUB(NOW(), INTERVAL 60 MINUTE)) AND (DATE_SUB(NOW(), INTERVAL 30 MINUTE))
+                ORDER BY A.REG_DT ASC LIMIT 1
+                ) sub
+                )
+        )
+        UNION ALL
+        (
+            SELECT count(1) AS BCNT FROM real_sendlog C 
+            WHERE 1=1
+            AND C.BIZKEY =
+                (SELECT KEY 
+                FROM
+                (
+                SELECT CONCAT('EMS_TB_BIG_DATA|', CONCAT(A.WORKDAY, '|'), A.SEQ)  AS KEY , A.REG_DT
+                FROM EMS_TB_BIG_DATA A
+                WHERE 1=1
+                AND A.REG_DT BETWEEN  (DATE_SUB(NOW(), INTERVAL 60 MINUTE)) AND (DATE_SUB(NOW(), INTERVAL 30 MINUTE))
+                ORDER BY A.REG_DT ASC LIMIT 1
+                ) sub
+                )
+        )
+    )   
+    </select>
+    
+    <select id="checkEMS_TB_DEEPLINK" resultType="integer">
+    SELECT count(1) 
+    FROM
+    (
+        SELECT CONCAT('EMS_TB_DEEPLINK|', CONCAT(A.WORKDAY, '|'), A.SEQ)  AS KEY , A.REG_DT
+        FROM EMS_TB_DEEPLINK A
+        WHERE 1=1
+        AND A.REG_DT BETWEEN  (DATE_SUB(NOW(), INTERVAL 60 MINUTE)) AND (DATE_SUB(NOW(), INTERVAL 30 MINUTE))
+        ORDER BY A.REG_DT ASC LIMIT 1
+    ) sub
+    </select>            
+    <select id="check2EMS_TB_DEEPLINK" resultType="integer">
+    SELECT 
+        SUM(BCNT)  AS cnt
+    FROM
+    (
+        (
+            SELECT count(1) AS BCNT FROM neo_sendlog C 
+            WHERE 1=1
+            AND C.BIZKEY =
+                (SELECT KEY 
+                FROM
+                (
+                SELECT CONCAT('EMS_TB_DEEPLINK|', CONCAT(A.WORKDAY, '|'), A.SEQ)  AS KEY , A.REG_DT
+                FROM EMS_TB_DEEPLINK A
+                WHERE 1=1
+                AND A.REG_DT BETWEEN  (DATE_SUB(NOW(), INTERVAL 60 MINUTE)) AND (DATE_SUB(NOW(), INTERVAL 30 MINUTE))
+                ORDER BY A.REG_DT ASC LIMIT 1
+                ) sub
+                )
+        )
+        UNION ALL
+        (
+            SELECT count(1) AS BCNT FROM real_sendlog C 
+            WHERE 1=1
+            AND C.BIZKEY =
+                (SELECT KEY 
+                FROM
+                (
+                SELECT CONCAT('EMS_TB_DEEPLINK|', CONCAT(A.WORKDAY, '|'), A.SEQ)  AS KEY , A.REG_DT
+                FROM EMS_TB_DEEPLINK A
+                WHERE 1=1
+                AND A.REG_DT BETWEEN  (DATE_SUB(NOW(), INTERVAL 60 MINUTE)) AND (DATE_SUB(NOW(), INTERVAL 30 MINUTE))
+                ORDER BY A.REG_DT ASC LIMIT 1
+                ) sub
+                )
+        )
+    )    
+    </select>
+
+    <select id="checkEMS_TB_ERMS_LIST" resultType="integer">
+    SELECT count(1) 
+    FROM
+    (
+        SELECT CONCAT('EMS_TB_ERMS_LIST|', CONCAT(A.WORKDAY, '|'), CONCAT(A.SEQ, '|'), A.CNO) AS KEY , A.REG_DT
+        FROM EMS_TB_ERMS_LIST A
+        WHERE 1=1
+        AND A.REG_DT BETWEEN  (DATE_SUB(NOW(), INTERVAL 60 MINUTE)) AND (DATE_SUB(NOW(), INTERVAL 30 MINUTE))
+        AND A.WORKDAY &gt;= DATE_FORMAT(DATE_SUB(NOW(), INTERVAL 60 MINUTE), '%Y%m%d')
+        AND A.WORKDAY &lt;= DATE_FORMAT(DATE_SUB(NOW(), INTERVAL 30 MINUTE), '%Y%m%d')
+        ORDER BY A.REG_DT ASC LIMIT 1
+    ) sub
+    </select>            
+    <select id="check2EMS_TB_ERMS_LIST" resultType="integer">
+    SELECT 
+        SUM(BCNT)  AS cnt
+    FROM
+    (
+        (
+            SELECT count(1) AS BCNT FROM neo_sendlog C 
+            WHERE 1=1
+            AND C.BIZKEY =
+                (SELECT KEY 
+                FROM
+                (
+                SELECT CONCAT('EMS_TB_ERMS_LIST|', CONCAT(A.WORKDAY, '|'), CONCAT(A.SEQ, '|'), A.CNO) AS KEY , A.REG_DT
+                FROM EMS_TB_ERMS_LIST A
+                WHERE 1=1
+                AND A.REG_DT BETWEEN  (DATE_SUB(NOW(), INTERVAL 60 MINUTE)) AND (DATE_SUB(NOW(), INTERVAL 30 MINUTE))
+        AND A.WORKDAY &gt;= DATE_FORMAT(DATE_SUB(NOW(), INTERVAL 60 MINUTE), '%Y%m%d')
+        AND A.WORKDAY &lt;= DATE_FORMAT(DATE_SUB(NOW(), INTERVAL 30 MINUTE), '%Y%m%d')
+                ORDER BY A.REG_DT ASC LIMIT 1
+                ) sub
+                )
+        )
+        UNION ALL
+        (
+            SELECT count(1) AS BCNT FROM real_sendlog C 
+            WHERE 1=1
+            AND C.BIZKEY =
+                (SELECT KEY 
+                FROM
+                (
+                SELECT CONCAT('EMS_TB_ERMS_LIST|', CONCAT(A.WORKDAY, '|'), CONCAT(A.SEQ, '|'), A.CNO) AS KEY , A.REG_DT
+                FROM EMS_TB_ERMS_LIST A
+                WHERE 1=1
+                AND A.REG_DT BETWEEN  (DATE_SUB(NOW(), INTERVAL 60 MINUTE)) AND (DATE_SUB(NOW(), INTERVAL 30 MINUTE))
+        AND A.WORKDAY &gt;= DATE_FORMAT(DATE_SUB(NOW(), INTERVAL 60 MINUTE), '%Y%m%d')
+        AND A.WORKDAY &lt;= DATE_FORMAT(DATE_SUB(NOW(), INTERVAL 30 MINUTE), '%Y%m%d')
+                ORDER BY A.REG_DT ASC LIMIT 1
+                ) sub
+                )
+        )
+    )
+    </select>
+    
+    <select id="checkEMS_TB_FDS" resultType="integer">
+    SELECT count(1) 
+    FROM
+    (
+        SELECT CONCAT('EMS_TB_FDS|', CONCAT(A.WORKDAY, '|'), A.SEQ)  AS KEY , A.REG_DT
+        FROM EMS_TB_FDS A
+        WHERE 1=1
+        AND A.REG_DT BETWEEN  (DATE_SUB(NOW(), INTERVAL 60 MINUTE)) AND (DATE_SUB(NOW(), INTERVAL 30 MINUTE))
+        ORDER BY A.REG_DT ASC LIMIT 1
+    ) sub
+    </select>            
+    <select id="check2EMS_TB_FDS" resultType="integer">
+    SELECT 
+        SUM(BCNT)  AS cnt
+    FROM
+    (
+        (
+            SELECT count(1) AS BCNT FROM neo_sendlog C 
+            WHERE 1=1
+            AND C.BIZKEY =
+                (SELECT KEY 
+                FROM
+                (
+                SELECT CONCAT('EMS_TB_FDS|', CONCAT(A.WORKDAY, '|'), A.SEQ)  AS KEY , A.REG_DT
+                FROM EMS_TB_FDS A
+                WHERE 1=1
+                AND A.REG_DT BETWEEN  (DATE_SUB(NOW(), INTERVAL 60 MINUTE)) AND (DATE_SUB(NOW(), INTERVAL 30 MINUTE))
+                ORDER BY A.REG_DT ASC LIMIT 1
+                ) sub
+                )
+        )
+        UNION ALL
+        (
+            SELECT count(1) AS BCNT FROM real_sendlog C 
+            WHERE 1=1
+            AND C.BIZKEY =
+                (SELECT KEY 
+                FROM
+                (
+                SELECT CONCAT('EMS_TB_FDS|', CONCAT(A.WORKDAY, '|'), A.SEQ)  AS KEY , A.REG_DT
+                FROM EMS_TB_FDS A
+                WHERE 1=1
+                AND A.REG_DT BETWEEN  (DATE_SUB(NOW(), INTERVAL 60 MINUTE)) AND (DATE_SUB(NOW(), INTERVAL 30 MINUTE))
+                ORDER BY A.REG_DT ASC LIMIT 1
+                ) sub
+                )
+        )
+    )
+    </select>
+    
+    <select id="checkEMS_TB_HM_PW" resultType="integer">
+    SELECT count(1) 
+    FROM
+    (
+        SELECT CONCAT('EMS_TB_HM_PW|', CONCAT(A.WORKDAY, '|'), A.SEQ)  AS KEY , A.REG_DT
+        FROM EMS_TB_HM_PW A
+        WHERE 1=1
+        AND A.REG_DT BETWEEN  (DATE_SUB(NOW(), INTERVAL 60 MINUTE)) AND (DATE_SUB(NOW(), INTERVAL 30 MINUTE))
+        ORDER BY A.REG_DT ASC LIMIT 1
+    ) sub
+    </select>            
+    <select id="check2EMS_TB_HM_PW" resultType="integer">
+    SELECT 
+        SUM(BCNT)  AS cnt
+    FROM
+    (
+        (
+            SELECT count(1) AS BCNT FROM neo_sendlog C 
+            WHERE 1=1
+            AND C.BIZKEY =
+                (SELECT KEY 
+                FROM
+                (
+                SELECT CONCAT('EMS_TB_HM_PW|', CONCAT(A.WORKDAY, '|'), A.SEQ)  AS KEY , A.REG_DT
+                FROM EMS_TB_HM_PW A
+                WHERE 1=1
+                AND A.REG_DT BETWEEN  (DATE_SUB(NOW(), INTERVAL 60 MINUTE)) AND (DATE_SUB(NOW(), INTERVAL 30 MINUTE))
+                ORDER BY A.REG_DT ASC LIMIT 1
+                ) sub
+                )
+        )
+        UNION ALL
+        (
+            SELECT count(1) AS BCNT FROM real_sendlog C 
+            WHERE 1=1
+            AND C.BIZKEY =
+                (SELECT KEY 
+                FROM
+                (
+                SELECT CONCAT('EMS_TB_HM_PW|', CONCAT(A.WORKDAY, '|'), A.SEQ)  AS KEY , A.REG_DT
+                FROM EMS_TB_HM_PW A
+                WHERE 1=1
+                AND A.REG_DT BETWEEN  (DATE_SUB(NOW(), INTERVAL 60 MINUTE)) AND (DATE_SUB(NOW(), INTERVAL 30 MINUTE))
+                ORDER BY A.REG_DT ASC LIMIT 1
+                ) sub
+                )
+        )
+    )
+    </select>
+
+    <select id="checkEMS_TB_LMIS_CNFM_LIST" resultType="integer">
+    SELECT count(1) 
+    FROM
+    (
+        SELECT CONCAT('EMS_TB_LMIS_CNFM_LIST|', CONCAT(A.INPUT_DATA, '|'), CONCAT(A.DATA_GUBUN, '|'), CONCAT(A.WORKDAY, '|'), A.SEQ)  AS KEY , A.REG_DT
+        FROM EMS_TB_LMIS_CNFM_LIST A
+        WHERE 1=1
+        AND A.REG_DT BETWEEN  (DATE_SUB(NOW(), INTERVAL 60 MINUTE)) AND (DATE_SUB(NOW(), INTERVAL 30 MINUTE))
+        ORDER BY A.REG_DT ASC LIMIT 1
+    ) sub
+    </select>            
+    <select id="check2EMS_TB_LMIS_CNFM_LIST" resultType="integer">
+    SELECT 
+        SUM(BCNT)  AS cnt
+    FROM
+    (
+        (
+            SELECT count(1) AS BCNT FROM neo_sendlog C 
+            WHERE 1=1
+            AND C.BIZKEY =
+                (SELECT KEY 
+                FROM
+                (
+                SELECT CONCAT('EMS_TB_LMIS_CNFM_LIST|', CONCAT(A.INPUT_DATA, '|'), CONCAT(A.DATA_GUBUN, '|'), CONCAT(A.WORKDAY, '|'), A.SEQ)  AS KEY , A.REG_DT
+                FROM EMS_TB_LMIS_CNFM_LIST A
+                WHERE 1=1
+                AND A.REG_DT BETWEEN  (DATE_SUB(NOW(), INTERVAL 60 MINUTE)) AND (DATE_SUB(NOW(), INTERVAL 30 MINUTE))
+                ORDER BY A.REG_DT ASC LIMIT 1
+                ) sub
+                )
+        )
+        UNION ALL
+        (
+            SELECT count(1) AS BCNT FROM real_sendlog C 
+            WHERE 1=1
+            AND C.BIZKEY =
+                (SELECT KEY 
+                FROM
+                (
+                SELECT CONCAT('EMS_TB_LMIS_CNFM_LIST|', CONCAT(A.INPUT_DATA, '|'), CONCAT(A.DATA_GUBUN, '|'), CONCAT(A.WORKDAY, '|'), A.SEQ)  AS KEY , A.REG_DT
+                FROM EMS_TB_LMIS_CNFM_LIST A
+                WHERE 1=1
+                AND A.REG_DT BETWEEN  (DATE_SUB(NOW(), INTERVAL 60 MINUTE)) AND (DATE_SUB(NOW(), INTERVAL 30 MINUTE))
+                ORDER BY A.REG_DT ASC LIMIT 1
+                ) sub
+                )
+        )
+    )
+    </select>
+
+    <select id="checkEMS_TB_LMMS" resultType="integer">
+    SELECT count(1) 
+    FROM
+    (
+        SELECT CONCAT('EMS_TB_LMMS|', CONCAT(A.WORKDAY, '|'), A.SEQ)  AS KEY , A.REG_DT
+        FROM EMS_TB_LMMS A
+        WHERE 1=1
+        AND A.REG_DT BETWEEN  (DATE_SUB(NOW(), INTERVAL 60 MINUTE)) AND (DATE_SUB(NOW(), INTERVAL 30 MINUTE))
+        ORDER BY A.REG_DT ASC LIMIT 1
+    ) sub
+    </select>            
+    <select id="check2EMS_TB_LMMS" resultType="integer">
+    SELECT 
+        SUM(BCNT)  AS cnt
+    FROM
+    (
+        (
+            SELECT count(1) AS BCNT FROM neo_sendlog C 
+            WHERE 1=1
+            AND C.BIZKEY =
+                (SELECT KEY 
+                FROM
+                (
+                SELECT CONCAT('EMS_TB_LMMS|', CONCAT(A.WORKDAY, '|'), A.SEQ)  AS KEY , A.REG_DT
+                FROM EMS_TB_LMMS A
+                WHERE 1=1
+                AND A.REG_DT BETWEEN  (DATE_SUB(NOW(), INTERVAL 60 MINUTE)) AND (DATE_SUB(NOW(), INTERVAL 30 MINUTE))
+                ORDER BY A.REG_DT ASC LIMIT 1
+                ) sub
+                )
+        )
+        UNION ALL
+        (
+            SELECT count(1) AS BCNT FROM real_sendlog C 
+            WHERE 1=1
+            AND C.BIZKEY =
+                (SELECT KEY 
+                FROM
+                (
+                SELECT CONCAT('EMS_TB_LMMS|', CONCAT(A.WORKDAY, '|'), A.SEQ)  AS KEY , A.REG_DT
+                FROM EMS_TB_LMMS A
+                WHERE 1=1
+                AND A.REG_DT BETWEEN  (DATE_SUB(NOW(), INTERVAL 60 MINUTE)) AND (DATE_SUB(NOW(), INTERVAL 30 MINUTE))
+                ORDER BY A.REG_DT ASC LIMIT 1
+                ) sub
+                )
+        )
+    )
+    </select>
+    
+    <select id="checkEMS_TB_LPOINT" resultType="integer">
+    SELECT count(1) 
+    FROM
+    (
+        SELECT CONCAT('EMS_TB_LPOINT|', CONCAT(A.WORKDAY, '|'), A.SEQ)  AS KEY , A.REG_DT
+        FROM EMS_TB_LPOINT A
+        WHERE 1=1
+        AND A.REG_DT BETWEEN  (DATE_SUB(NOW(), INTERVAL 60 MINUTE)) AND (DATE_SUB(NOW(), INTERVAL 30 MINUTE))
+        ORDER BY A.REG_DT ASC LIMIT 1
+    ) sub
+    </select>            
+    <select id="check2EMS_TB_LPOINT" resultType="integer">
+    SELECT 
+        SUM(BCNT)  AS cnt
+    FROM
+    (
+        (
+            SELECT count(1) AS BCNT FROM neo_sendlog C 
+            WHERE 1=1
+            AND C.BIZKEY =
+                (SELECT KEY 
+                FROM
+                (
+                SELECT CONCAT('EMS_TB_LPOINT|', CONCAT(A.WORKDAY, '|'), A.SEQ)  AS KEY , A.REG_DT
+                FROM EMS_TB_LPOINT A
+                WHERE 1=1
+                AND A.REG_DT BETWEEN  (DATE_SUB(NOW(), INTERVAL 60 MINUTE)) AND (DATE_SUB(NOW(), INTERVAL 30 MINUTE))
+                ORDER BY A.REG_DT ASC LIMIT 1
+                ) sub
+                )
+        )
+        UNION ALL
+        (
+            SELECT count(1) AS BCNT FROM real_sendlog C 
+            WHERE 1=1
+            AND C.BIZKEY =
+                (SELECT KEY 
+                FROM
+                (
+                SELECT CONCAT('EMS_TB_LPOINT|', CONCAT(A.WORKDAY, '|'), A.SEQ)  AS KEY , A.REG_DT
+                FROM EMS_TB_LPOINT A
+                WHERE 1=1
+                AND A.REG_DT BETWEEN  (DATE_SUB(NOW(), INTERVAL 60 MINUTE)) AND (DATE_SUB(NOW(), INTERVAL 30 MINUTE))
+                ORDER BY A.REG_DT ASC LIMIT 1
+                ) sub
+                )
+        )
+    )   
+    </select>
+    
+    <select id="checkEMS_TB_ONERS" resultType="integer">
+    SELECT count(1) 
+    FROM
+    (
+        SELECT CONCAT('EMS_TB_ONERS|', CONCAT(A.WORKDAY, '|'), A.SEQ)  AS KEY , A.REG_DT
+        FROM EMS_TB_ONERS A
+        WHERE 1=1
+        AND A.REG_DT BETWEEN  (DATE_SUB(NOW(), INTERVAL 60 MINUTE)) AND (DATE_SUB(NOW(), INTERVAL 30 MINUTE))
+        ORDER BY A.REG_DT ASC LIMIT 1
+    ) sub
+    </select>            
+    <select id="check2EMS_TB_ONERS" resultType="integer">
+    SELECT 
+        SUM(BCNT)  AS cnt
+    FROM
+    (
+        (
+            SELECT count(1) AS BCNT FROM neo_sendlog C 
+            WHERE 1=1
+            AND C.BIZKEY =
+                (SELECT KEY 
+                FROM
+                (
+                SELECT CONCAT('EMS_TB_ONERS|', CONCAT(A.WORKDAY, '|'), A.SEQ)  AS KEY , A.REG_DT
+                FROM EMS_TB_ONERS A
+                WHERE 1=1
+                AND A.REG_DT BETWEEN  (DATE_SUB(NOW(), INTERVAL 60 MINUTE)) AND (DATE_SUB(NOW(), INTERVAL 30 MINUTE))
+                ORDER BY A.REG_DT ASC LIMIT 1
+                ) sub
+                )
+        )
+        UNION ALL
+        (
+            SELECT count(1) AS BCNT FROM real_sendlog C 
+            WHERE 1=1
+            AND C.BIZKEY =
+                (SELECT KEY 
+                FROM
+                (
+                SELECT CONCAT('EMS_TB_ONERS|', CONCAT(A.WORKDAY, '|'), A.SEQ)  AS KEY , A.REG_DT
+                FROM EMS_TB_ONERS A
+                WHERE 1=1
+                AND A.REG_DT BETWEEN  (DATE_SUB(NOW(), INTERVAL 60 MINUTE)) AND (DATE_SUB(NOW(), INTERVAL 30 MINUTE))
+                ORDER BY A.REG_DT ASC LIMIT 1
+                ) sub
+                )
+        )
+    )
+    </select>
+    
+    <select id="checkEMS_TB_OP_LIST" resultType="integer">
+    SELECT count(1) 
+    FROM
+    (
+        SELECT CONCAT('EMS_TB_OP_LIST|', CONCAT(A.INPUT_DATA, '|'), CONCAT(A.DATA_GUBUN, '|'), A.CNO)  AS KEY , A.REG_DT
+        FROM EMS_TB_OP_LIST A
+        WHERE 1=1
+        AND A.REG_DT BETWEEN  (DATE_SUB(NOW(), INTERVAL 60 MINUTE)) AND (DATE_SUB(NOW(), INTERVAL 30 MINUTE))
+        ORDER BY A.REG_DT ASC LIMIT 1
+    ) sub
+    </select>            
+    <select id="check2EMS_TB_OP_LIST" resultType="integer">
+    SELECT 
+        SUM(BCNT)  AS cnt
+    FROM
+    (
+        (
+            SELECT count(1) AS BCNT FROM neo_sendlog C 
+            WHERE 1=1
+            AND C.BIZKEY =
+                (SELECT KEY 
+                FROM
+                (
+                SELECT CONCAT('EMS_TB_OP_LIST|', CONCAT(A.INPUT_DATA, '|'), CONCAT(A.DATA_GUBUN, '|'), A.CNO)  AS KEY , A.REG_DT
+                FROM EMS_TB_OP_LIST A
+                WHERE 1=1
+                AND A.REG_DT BETWEEN  (DATE_SUB(NOW(), INTERVAL 60 MINUTE)) AND (DATE_SUB(NOW(), INTERVAL 30 MINUTE))
+                ORDER BY A.REG_DT ASC LIMIT 1
+                ) sub
+                )
+        )
+        UNION ALL
+        (
+            SELECT count(1) AS BCNT FROM real_sendlog C 
+            WHERE 1=1
+            AND C.BIZKEY =
+                (SELECT KEY 
+                FROM
+                (
+                SELECT CONCAT('EMS_TB_OP_LIST|', CONCAT(A.INPUT_DATA, '|'), CONCAT(A.DATA_GUBUN, '|'), A.CNO)  AS KEY , A.REG_DT
+                FROM EMS_TB_OP_LIST A
+                WHERE 1=1
+                AND A.REG_DT BETWEEN  (DATE_SUB(NOW(), INTERVAL 60 MINUTE)) AND (DATE_SUB(NOW(), INTERVAL 30 MINUTE))
+                ORDER BY A.REG_DT ASC LIMIT 1
+                ) sub
+                )
+        )
+    )
+    </select>
+    
+    <select id="checkEMS_TB_OW_ADJ_IZ" resultType="integer">
+    SELECT count(1) 
+    FROM
+    (
+        SELECT CONCAT('EMS_TB_OW_ADJ_IZ|', CONCAT(A.WORKDAY, '|'), A.SEQ)  AS KEY , A.REG_DT
+        FROM EMS_TB_OW_ADJ_IZ A
+        WHERE 1=1
+        AND A.REG_DT BETWEEN  (DATE_SUB(NOW(), INTERVAL 60 MINUTE)) AND (DATE_SUB(NOW(), INTERVAL 30 MINUTE))
+        ORDER BY A.REG_DT ASC LIMIT 1
+    ) sub
+    </select>            
+    <select id="check2EMS_TB_OW_ADJ_IZ" resultType="integer">
+    SELECT 
+        SUM(BCNT)  AS cnt
+    FROM
+    (
+        (
+            SELECT count(1) AS BCNT FROM neo_sendlog C 
+            WHERE 1=1
+            AND C.BIZKEY =
+                (SELECT KEY 
+                FROM
+                (
+                SELECT CONCAT('EMS_TB_OW_ADJ_IZ|', CONCAT(A.WORKDAY, '|'), A.SEQ)  AS KEY , A.REG_DT
+                FROM EMS_TB_OW_ADJ_IZ A
+                WHERE 1=1
+                AND A.REG_DT BETWEEN  (DATE_SUB(NOW(), INTERVAL 60 MINUTE)) AND (DATE_SUB(NOW(), INTERVAL 30 MINUTE))
+                ORDER BY A.REG_DT ASC LIMIT 1
+                ) sub
+                )
+        )
+        UNION ALL
+        (
+            SELECT count(1) AS BCNT FROM real_sendlog C 
+            WHERE 1=1
+            AND C.BIZKEY =
+                (SELECT KEY 
+                FROM
+                (
+                SELECT CONCAT('EMS_TB_OW_ADJ_IZ|', CONCAT(A.WORKDAY, '|'), A.SEQ)  AS KEY , A.REG_DT
+                FROM EMS_TB_OW_ADJ_IZ A
+                WHERE 1=1
+                AND A.REG_DT BETWEEN  (DATE_SUB(NOW(), INTERVAL 60 MINUTE)) AND (DATE_SUB(NOW(), INTERVAL 30 MINUTE))
+                ORDER BY A.REG_DT ASC LIMIT 1
+                ) sub
+                )
+        )
+    )
+    </select>
+
+    <select id="checkEMS_TB_RSCH_PLAT_DMCY_LIST" resultType="integer">
+    SELECT count(1) 
+    FROM
+    (
+        SELECT CONCAT('EMS_TB_RSCH_PLAT_DMCY_LIST|', CONCAT(A.INPUT_DATA, '|'), CONCAT(A.DATA_GUBUN, '|'), CONCAT(A.WORKDAY, '|'), CONCAT(A.SEQ, '|'), A.CNO) AS KEY , A.REG_DT
+        FROM EMS_TB_RSCH_PLAT_DMCY_LIST A
+        WHERE 1=1
+        AND A.REG_DT BETWEEN  (DATE_SUB(NOW(), INTERVAL 60 MINUTE)) AND (DATE_SUB(NOW(), INTERVAL 30 MINUTE))
+        ORDER BY A.REG_DT ASC LIMIT 1
+    ) sub
+    </select>            
+    <select id="check2EMS_TB_RSCH_PLAT_DMCY_LIST" resultType="integer">
+    SELECT 
+        SUM(BCNT)  AS cnt
+    FROM
+    (
+        (
+            SELECT count(1) AS BCNT FROM neo_sendlog C 
+            WHERE 1=1
+            AND C.BIZKEY =
+                (SELECT KEY 
+                FROM
+                (
+                SELECT CONCAT('EMS_TB_RSCH_PLAT_DMCY_LIST|', CONCAT(A.INPUT_DATA, '|'), CONCAT(A.DATA_GUBUN, '|'), CONCAT(A.WORKDAY, '|'), CONCAT(A.SEQ, '|'), A.CNO) AS KEY , A.REG_DT
+                FROM EMS_TB_RSCH_PLAT_DMCY_LIST A
+                WHERE 1=1
+                AND A.REG_DT BETWEEN  (DATE_SUB(NOW(), INTERVAL 60 MINUTE)) AND (DATE_SUB(NOW(), INTERVAL 30 MINUTE))
+                ORDER BY A.REG_DT ASC LIMIT 1
+                ) sub
+                )
+        )
+        UNION ALL
+        (
+            SELECT count(1) AS BCNT FROM real_sendlog C 
+            WHERE 1=1
+            AND C.BIZKEY =
+                (SELECT KEY 
+                FROM
+                (
+                SELECT CONCAT('EMS_TB_RSCH_PLAT_DMCY_LIST|', CONCAT(A.INPUT_DATA, '|'), CONCAT(A.DATA_GUBUN, '|'), CONCAT(A.WORKDAY, '|'), CONCAT(A.SEQ, '|'), A.CNO) AS KEY , A.REG_DT
+                FROM EMS_TB_RSCH_PLAT_DMCY_LIST A
+                WHERE 1=1
+                AND A.REG_DT BETWEEN  (DATE_SUB(NOW(), INTERVAL 60 MINUTE)) AND (DATE_SUB(NOW(), INTERVAL 30 MINUTE))
+                ORDER BY A.REG_DT ASC LIMIT 1
+                ) sub
+                )
+        )
+    )
+    </select>
+    
+    <select id="checkEMS_TB_RSCH_PLAT_LIST" resultType="integer">
+    SELECT count(1) 
+    FROM
+    (
+        SELECT CONCAT('EMS_TB_RSCH_PLAT_LIST|', CONCAT(A.WORKDAY, '|'), CONCAT(A.SEQ, '|'), A.CNO) AS KEY , A.REG_DT
+        FROM EMS_TB_RSCH_PLAT_LIST A
+        WHERE 1=1
+        AND A.REG_DT BETWEEN  (DATE_SUB(NOW(), INTERVAL 60 MINUTE)) AND (DATE_SUB(NOW(), INTERVAL 30 MINUTE))
+        ORDER BY A.REG_DT ASC LIMIT 1
+    ) sub
+    </select>            
+    <select id="check2EMS_TB_RSCH_PLAT_LIST" resultType="integer">
+    SELECT 
+        SUM(BCNT)  AS cnt
+    FROM
+    (
+        (
+            SELECT count(1) AS BCNT FROM neo_sendlog C 
+            WHERE 1=1
+            AND C.BIZKEY =
+                (SELECT KEY 
+                FROM
+                (
+                SELECT CONCAT('EMS_TB_RSCH_PLAT_LIST|', CONCAT(A.WORKDAY, '|'), CONCAT(A.SEQ, '|'), A.CNO) AS KEY , A.REG_DT
+                FROM EMS_TB_RSCH_PLAT_LIST A
+                WHERE 1=1
+                AND A.REG_DT BETWEEN  (DATE_SUB(NOW(), INTERVAL 60 MINUTE)) AND (DATE_SUB(NOW(), INTERVAL 30 MINUTE))
+                ORDER BY A.REG_DT ASC LIMIT 1
+                ) sub
+                )
+        )
+        UNION ALL
+        (
+            SELECT count(1) AS BCNT FROM real_sendlog C 
+            WHERE 1=1
+            AND C.BIZKEY =
+                (SELECT KEY 
+                FROM
+                (
+                SELECT CONCAT('EMS_TB_RSCH_PLAT_LIST|', CONCAT(A.WORKDAY, '|'), CONCAT(A.SEQ, '|'), A.CNO) AS KEY , A.REG_DT
+                FROM EMS_TB_RSCH_PLAT_LIST A
+                WHERE 1=1
+                AND A.REG_DT BETWEEN  (DATE_SUB(NOW(), INTERVAL 60 MINUTE)) AND (DATE_SUB(NOW(), INTERVAL 30 MINUTE))
+                ORDER BY A.REG_DT ASC LIMIT 1
+                ) sub
+                )
+        )
+    )
+    </select>
+    
+    <select id="checkREAL_SEGMENT_DATA" resultType="integer">
+    SELECT count(1) 
+    FROM
+    (
+        SELECT  
+                A.BIZKEY AS KEY , A.REG_DT 
+        FROM REAL_SEGMENT_DATA A
+        WHERE 1=1
+        AND A.SEND_DT BETWEEN  (DATE_SUB(NOW(), INTERVAL 60 MINUTE)) AND (DATE_SUB(NOW(), INTERVAL 30 MINUTE))
+        ORDER BY A.SEND_DT ASC
+    )
+    WHERE 1=1
+    </select>            
+    <select id="check2REAL_SEGMENT_DATA" resultType="integer">
+  SELECT 
+        SUM(BCNT)  AS cnt
+    FROM
+    (
+        (
+            SELECT count(1) AS BCNT FROM neo_sendlog C 
+            WHERE 1=1
+            AND C.BIZKEY IN
+                (SELECT KEY 
+                FROM
+                (
+                SELECT 
+                        A.BIZKEY AS KEY , A.REG_DT 
+                FROM REAL_SEGMENT_DATA A
+                WHERE 1=1
+                AND A.SEND_DT BETWEEN  (DATE_SUB(NOW(), INTERVAL 60 MINUTE)) AND (DATE_SUB(NOW(), INTERVAL 30 MINUTE))
+                ORDER BY A.SEND_DT ASC
+                )
+                WHERE 1=1
+                )
+        )
+        UNION ALL
+        (
+            SELECT count(1) AS BCNT FROM real_sendlog C 
+            WHERE 1=1
+            AND C.BIZKEY IN
+                (SELECT KEY 
+                FROM
+                (
+                SELECT 
+                        A.BIZKEY AS KEY , A.REG_DT 
+                FROM REAL_SEGMENT_DATA A
+                WHERE 1=1
+                AND A.SEND_DT BETWEEN  (DATE_SUB(NOW(), INTERVAL 60 MINUTE)) AND (DATE_SUB(NOW(), INTERVAL 30 MINUTE))
+                ORDER BY A.SEND_DT ASC
+                )
+                WHERE 1=1
+                )
+        )
+    )
+    </select>
+
+    <select id="checkEMS_TB_OW_ADJ_UNIT_ADJ_IZ" resultType="integer">
+    SELECT count(1) 
+    FROM
+    (
+        SELECT CONCAT('EMS_TB_OW_ADJ_UNIT_ADJ_IZ|', CONCAT(A.WORKDAY, '|'), CONCAT(A.ADJ_UNIT_C, '|'), CONCAT(A.S_CRI_DT, '|'), A.E_CRI_DT) AS KEY , A.REG_DT
+        FROM EMS_TB_OW_ADJ_UNIT_ADJ_IZ A
+        WHERE 1=1
+        AND A.REG_DT BETWEEN  (DATE_SUB(NOW(), INTERVAL 60 MINUTE)) AND (DATE_SUB(NOW(), INTERVAL 30 MINUTE))
+        ORDER BY A.REG_DT ASC LIMIT 1
+    ) sub
+    </select>            
+    <select id="check2EMS_TB_OW_ADJ_UNIT_ADJ_IZ" resultType="integer">
+    SELECT 
+        SUM(BCNT)  AS cnt
+    FROM
+    (
+        (
+            SELECT count(1) AS BCNT FROM neo_sendlog C 
+            WHERE 1=1
+            AND C.BIZKEY =
+                (SELECT KEY 
+                FROM
+                (
+                SELECT CONCAT('EMS_TB_OW_ADJ_UNIT_ADJ_IZ|', CONCAT(A.WORKDAY, '|'), CONCAT(A.ADJ_UNIT_C, '|'), CONCAT(A.S_CRI_DT, '|'), A.E_CRI_DT) AS KEY , A.REG_DT
+                FROM EMS_TB_OW_ADJ_UNIT_ADJ_IZ A
+                WHERE 1=1
+                AND A.REG_DT BETWEEN  (DATE_SUB(NOW(), INTERVAL 60 MINUTE)) AND (DATE_SUB(NOW(), INTERVAL 30 MINUTE))
+                ORDER BY A.REG_DT ASC LIMIT 1
+                ) sub
+                )
+        )
+        UNION ALL
+        (
+            SELECT count(1) AS BCNT FROM real_sendlog C 
+            WHERE 1=1
+            AND C.BIZKEY =
+                (SELECT KEY 
+                FROM
+                (
+                SELECT CONCAT('EMS_TB_OW_ADJ_UNIT_ADJ_IZ|', CONCAT(A.WORKDAY, '|'), CONCAT(A.ADJ_UNIT_C, '|'), CONCAT(A.S_CRI_DT, '|'), A.E_CRI_DT) AS KEY , A.REG_DT
+                FROM EMS_TB_OW_ADJ_UNIT_ADJ_IZ A
+                WHERE 1=1
+                AND A.REG_DT BETWEEN  (DATE_SUB(NOW(), INTERVAL 60 MINUTE)) AND (DATE_SUB(NOW(), INTERVAL 30 MINUTE))
+                ORDER BY A.REG_DT ASC LIMIT 1
+                ) sub
+                )
+        )
+    )
+    </select>
+    
+    <select id="checkEMS_TB_OW_COP_MC_ADJ_IZ" resultType="integer">
+    SELECT count(1) 
+    FROM
+    (
+        SELECT CONCAT('EMS_TB_OW_COP_MC_ADJ_IZ|', CONCAT(A.WORKDAY, '|'), CONCAT(A.COP_UNIT_C, '|'), CONCAT(A.ADJ_UNIT_C, '|'), CONCAT(A.COP_MCNO, '|'), CONCAT(A.S_CRI_DT, '|'), A.E_CRI_DT) AS KEY , A.REG_DT
+        FROM EMS_TB_OW_COP_MC_ADJ_IZ A
+        WHERE 1=1
+        AND A.REG_DT BETWEEN  (DATE_SUB(NOW(), INTERVAL 60 MINUTE)) AND (DATE_SUB(NOW(), INTERVAL 30 MINUTE))
+        ORDER BY A.REG_DT ASC LIMIT 1
+    ) sub
+    </select>            
+    <select id="check2EMS_TB_OW_COP_MC_ADJ_IZ" resultType="integer">
+    SELECT 
+        SUM(BCNT)  AS cnt
+    FROM
+    (
+        (
+            SELECT count(1) AS BCNT FROM neo_sendlog C 
+            WHERE 1=1
+            AND C.BIZKEY =
+                (SELECT KEY 
+                FROM
+                (
+                SELECT CONCAT('EMS_TB_OW_COP_MC_ADJ_IZ|', CONCAT(A.WORKDAY, '|'), CONCAT(A.COP_UNIT_C, '|'), CONCAT(A.ADJ_UNIT_C, '|'), CONCAT(A.COP_MCNO, '|'), CONCAT(A.S_CRI_DT, '|'), A.E_CRI_DT) AS KEY , A.REG_DT
+                FROM EMS_TB_OW_COP_MC_ADJ_IZ A
+                WHERE 1=1
+                AND A.REG_DT BETWEEN  (DATE_SUB(NOW(), INTERVAL 60 MINUTE)) AND (DATE_SUB(NOW(), INTERVAL 30 MINUTE))
+                ORDER BY A.REG_DT ASC LIMIT 1
+                ) sub
+                )
+        )
+        UNION ALL
+        (
+            SELECT count(1) AS BCNT FROM real_sendlog C 
+            WHERE 1=1
+            AND C.BIZKEY =
+                (SELECT KEY 
+                FROM
+                (
+                SELECT CONCAT('EMS_TB_OW_COP_MC_ADJ_IZ|', CONCAT(A.WORKDAY, '|'), CONCAT(A.COP_UNIT_C, '|'), CONCAT(A.ADJ_UNIT_C, '|'), CONCAT(A.COP_MCNO, '|'), CONCAT(A.S_CRI_DT, '|'), A.E_CRI_DT) AS KEY , A.REG_DT
+                FROM EMS_TB_OW_COP_MC_ADJ_IZ A
+                WHERE 1=1
+                AND A.REG_DT BETWEEN  (DATE_SUB(NOW(), INTERVAL 60 MINUTE)) AND (DATE_SUB(NOW(), INTERVAL 30 MINUTE))
+                ORDER BY A.REG_DT ASC LIMIT 1
+                ) sub
+                )
+        )
+    )
+    </select>
+    
+    <select id="checkEMS_TB_OW_VANCO_ADJ_IZ" resultType="integer">
+    SELECT count(1) 
+    FROM
+    (
+        SELECT CONCAT('EMS_TB_OW_VANCO_ADJ_IZ|', CONCAT(A.WORKDAY, '|'), A.VANCO_C) AS KEY , A.REG_DT
+        FROM EMS_TB_OW_VANCO_ADJ_IZ A
+        WHERE 1=1
+        AND A.REG_DT BETWEEN  (DATE_SUB(NOW(), INTERVAL 60 MINUTE)) AND (DATE_SUB(NOW(), INTERVAL 30 MINUTE))
+        ORDER BY A.REG_DT ASC LIMIT 1
+    ) sub
+    </select>            
+    <select id="check2EMS_TB_OW_VANCO_ADJ_IZ" resultType="integer">
+    SELECT 
+        SUM(BCNT)  AS cnt
+    FROM
+    (
+        (
+            SELECT count(1) AS BCNT FROM neo_sendlog C 
+            WHERE 1=1
+            AND C.BIZKEY =
+                (SELECT KEY 
+                FROM
+                (
+                SELECT CONCAT('EMS_TB_OW_VANCO_ADJ_IZ|', CONCAT(A.WORKDAY, '|'), A.VANCO_C) AS KEY , A.REG_DT
+                FROM EMS_TB_OW_VANCO_ADJ_IZ A
+                WHERE 1=1
+                AND A.REG_DT BETWEEN  (DATE_SUB(NOW(), INTERVAL 60 MINUTE)) AND (DATE_SUB(NOW(), INTERVAL 30 MINUTE))
+                ORDER BY A.REG_DT ASC LIMIT 1
+                ) sub
+                )
+        )
+        UNION ALL
+        (
+            SELECT count(1) AS BCNT FROM real_sendlog C 
+            WHERE 1=1
+            AND C.BIZKEY =
+                (SELECT KEY 
+                FROM
+                (
+                SELECT CONCAT('EMS_TB_OW_VANCO_ADJ_IZ|', CONCAT(A.WORKDAY, '|'), A.VANCO_C) AS KEY , A.REG_DT
+                FROM EMS_TB_OW_VANCO_ADJ_IZ A
+                WHERE 1=1
+                AND A.REG_DT BETWEEN  (DATE_SUB(NOW(), INTERVAL 60 MINUTE)) AND (DATE_SUB(NOW(), INTERVAL 30 MINUTE))
+                ORDER BY A.REG_DT ASC LIMIT 1
+                ) sub
+                )
+        )
+    )
+    </select>
+    <insert id="insertApiLog" parameterType="ApiLog">
+    INSERT INTO T_API_LOG (TRANS_DT,URI,REQ_VAL,RESP_VAL) VALUES (#{transDt},#{uri},#{reqVal},#{respVal})
+    </insert>
+    
+    <!-- INSERT TEMPLATE  -->
+    	
+    <insert id="insertRealSegmentData" parameterType="EmsTemplate">
+    INSERT INTO T_API_SRVR_INFO
+		(FIXED, 
+		SRVR_ID, 
+		SRVR_IP,
+		CHK_TM 
+		)
+	VALUES (
+		#{fixed}, 
+		#{srvrId},
+		#{srvrIp},
+		#{chkTm}
+		)
+	</insert>	
+</mapper>

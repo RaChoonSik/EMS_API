@@ -10,6 +10,8 @@ import com.uracle.emsapbc.model.RealSendMail;
 import com.uracle.emsapbc.model.SendHistory01;
 import com.uracle.emsapbc.model.SendHistory03;
 import com.uracle.emsapbc.model.SrchSendHistory;
+import com.uracle.emsapbc.model.EmsTemplate;
+import com.uracle.emsapbc.model.EmsSegment;
 
 
 
@@ -38,4 +40,29 @@ public class InBoundDao extends BaseDao {
     	return insert("Sql.insertRealSegmentData", mail);
     }
     
+    public int InsertEmsSegment(EmsSegment emsSegment) throws SQLException {
+    	return  insert("Sql.insertEmsSegmet", emsSegment);
+    } 
+    
+    public int insertEmsTemplate(EmsTemplate emsTemplate) throws SQLException {
+    	int result = 0;
+    	//1.NEO_SEGMENT 
+    	if ( insert("Sql.insertEms", emsTemplate) < 0 ) {
+    		return -1; 
+    	}
+
+    	if ( insert("Sql.insertEmsTaskAlias", emsTemplate) < 0 ) {
+    		return -1; 
+    	}
+    	
+    	if ( insert("Sql.insertEmsTask", emsTemplate) < 0 ) {
+    		return -1; 
+    	}
+    	
+    	if ( insert("Sql.insertEmsTaskFile", emsTemplate) < 0 ) {
+    		return -1; 
+    	} 
+    	return 1;
+    	
+    } 
 }

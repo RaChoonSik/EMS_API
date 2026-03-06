@@ -24,6 +24,9 @@ public class Const {
     	// RestFul API용 발송이력 조회
     	public static final String SEND_HISTORY = "sendHistory.ums";
     	
+    	//캠페인 솔루션 EMS 서식 등록
+    	public static final String INS_EMS_TEMPLATE = "insEmsTemplate.ums";
+    	
     	//캠페인 솔루션 EMS 서식 목록 조회용
     	public static final String GET_EMS_TEMPLATE_LIST = "getEmsTemplateList.ums";
     	//캠페인 솔루션 EMS 서식 상세보기 조회용
@@ -63,7 +66,9 @@ public class Const {
     	//STARTCNT 값이 유효하지 않습니다.
     	public static final String INVALID_PARAMETER_STARTCNT = "304";
     	// 해당되는 데이터가 없습니다.
-    	public static final String NO_DATA = "305";   
+    	public static final String NO_DATA = "305";
+    	// 서식등록 처리에 오류가 발생했습니다
+    	public static final String TRAN_EXCEPTION = "399";   
     }
     
     public class SEND_HISTORY {

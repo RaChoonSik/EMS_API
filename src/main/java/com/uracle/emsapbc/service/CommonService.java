@@ -889,7 +889,7 @@ public class CommonService extends BaseService {
 		for (DailyReport dr : listDr) {
 			
 			RealSendMail mail = new RealSendMail();
-			mail.setCno(dr.getUserId());
+			mail.setId(dr.getUserId());
 			mail.setName(dr.getUserNm());
 			mail.setEmail(dr.getUserEm());			
 			mail.setParam0(dr.getMap0());
@@ -932,7 +932,7 @@ public class CommonService extends BaseService {
 			mail.setAttachFile03("");
 			mail.setAttachFile04("");
 			mail.setAttachFile05("");
-			mail.setTaskNo(dailyReportTaskNo);
+			mail.setAliasno(dailyReportTaskNo);
 			
 			inService.registMailEncryptEmail(mail, false);
 		}

@@ -85,6 +85,24 @@ public class ApiUtils {
 	}	
 	
 	/**
+	 * 현재 시간 리턴 (HHmmss)
+	 */
+	public static String getShortTimeStringHHmmss() {
+		java.text.SimpleDateFormat formatter =
+			new java.text.SimpleDateFormat ("HHmmss", java.util.Locale.KOREA);
+		return formatter.format(new java.util.Date());
+	}	
+	
+	/**
+	 * yyyyMMddHHmmss
+	 */
+	public static String getLongTimeP14String() {
+		java.text.SimpleDateFormat formatter =
+			new java.text.SimpleDateFormat ("yyyyMMddHHmmss", java.util.Locale.KOREA);
+		return formatter.format(new java.util.Date()).substring(0,14);
+	}
+	
+	/**
 	 * yyyyMMddHHmmssSSS
 	 */
 	public static String getLongTimeP17String() {

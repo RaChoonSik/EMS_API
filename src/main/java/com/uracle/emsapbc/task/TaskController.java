@@ -12,7 +12,7 @@ import com.uracle.emsapbc.service.CommonService;
 
 import lombok.extern.slf4j.Slf4j;
 
-@Component
+//@Component
 @Slf4j
 public class TaskController extends BaseController {
 	

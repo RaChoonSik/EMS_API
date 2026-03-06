@@ -13,7 +13,7 @@ import com.uracle.emsapbc.model.ApiSrvrInfo;
 import com.uracle.emsapbc.model.ApiTokenMngt;
 import com.uracle.emsapbc.model.DailyReport;
 import com.uracle.emsapbc.model.EmsTemplateDetail;
-import com.uracle.emsapbc.model.EmsTemplateList;
+import com.uracle.emsapbc.model.EmsTemplateList; 
 import com.uracle.emsapbc.model.OggData;
 import com.uracle.emsapbc.model.ReceiveYn;
 import com.uracle.emsapbc.model.ResendMngt;

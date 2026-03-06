@@ -1,5 +1,8 @@
 package com.uracle.emsapbc.model;
 
+import java.util.List;
+import java.util.Map;
+
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 
 import lombok.Getter;
@@ -9,11 +12,18 @@ import lombok.Setter;
 @Getter
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class RealSendMail {
-	
 	private String bizkey;
-	private String cno;
+	private String aliasno;
+	private String id;
 	private String name;
 	private String email;
+	private String sendname;
+	private String sendemail;
+	private String subject;
+	private String enckey="";
+	private String senddt="";
+	private String contents=""; 
+    
 	private String map1="";
 	private String map2="";
 	private String map3="";
@@ -50,12 +60,13 @@ public class RealSendMail {
 	private String param3="";
 	private String param4="";
 	private String param5="";
-	private String encKey="";
-	private String taskNo;
 	private String attachFile01="";
 	private String attachFile02="";
 	private String attachFile03="";
 	private String attachFile04="";
 	private String attachFile05="";
+	Map<String, Object> metadata; 
+	private String totcnt;
+	List<Map<String, Object>> itemlist;
 }
 
