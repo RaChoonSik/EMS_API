@@ -44,6 +44,13 @@ public class InBoundService extends BaseService {
 
 	@Autowired 
 	private InBoundDao inDao;
+	
+	/**
+	 * 이메일 주소 및 이름 암복호화 여부
+	 */
+	@Value("${api.email.encry}")  
+    private String emailEncry;
+	
 	/**
 	 * HTML 컨텐츠가 통으로 들어오는 경우의 서식코드
 	 */
@@ -358,8 +365,10 @@ public class InBoundService extends BaseService {
 			mail.setBizkey(ApiUtils.getMd5(UUID.randomUUID().toString()));
 		}
 		
-		mail.setName(EncryptAccUtil.encrypt(mail.getName()));
-		mail.setEmail(EncryptAccUtil.encrypt(mail.getEmail()));
+		if("Y".equals(emailEncry)) {
+			mail.setName(EncryptAccUtil.encrypt(mail.getName()));
+			mail.setEmail(EncryptAccUtil.encrypt(mail.getEmail()));
+		}
 		
 		return  inDao.insertRealSegmentData(mail);
 	}

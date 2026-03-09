@@ -14,6 +14,8 @@ import com.uracle.emsapbc.base.exception.ApiException;
 import com.uracle.emsapbc.base.service.BaseService;
 import com.uracle.emsapbc.common.ApiUtils;
 import com.uracle.emsapbc.common.Const;
+import com.uracle.emsapbc.service.CommonService;
+import com.uracle.emsapbc.service.InBoundService;
 
 import lombok.extern.slf4j.Slf4j;
 
@@ -23,14 +25,32 @@ import lombok.extern.slf4j.Slf4j;
 @Controller
 @Slf4j
 public class BaseController {
-
-	@Autowired
-	protected BaseService baseService;
-
-	
 	/** 정상 출력 : E(Http : 200) 에러코드 출력 : O (Http : 500) */
     @Value("${api.ErrorType}")
     protected String apiErrorType;
+	
+    /**
+	 *	# API 사용 모드
+	 *	# A : API , B : Batch
+	 */
+	@Value("${api.exeMode}")
+	protected String apiExeMode;
+	
+	@Value("${token.use.yn}")			
+	protected String tokenUseYn;
+	
+	
+	@Autowired
+	protected BaseService baseService;
+
+	@Autowired
+	protected CommonService commonService;
+	
+	@Autowired
+	protected InBoundService ibService;
+	
+	
+	
 	
 	public static Object getSuccessResult(JSONObject data) {
 		return new ResultDto<>().setResultcode(Const.ResultCode.SUCCESS)
